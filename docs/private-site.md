@@ -4,6 +4,10 @@ Relatives ask for access, you approve each one, and what they see depends on how
 
 **Before you start.** You will be keeping personal details of real people. You decide who gets in, you keep the backups, and you follow the privacy law where you live. The software comes [without any warranty](../LICENSE) and support is not promised.
 
+**The same steps as a video (5:30, with subtitles):**
+
+https://github.com/user-attachments/assets/960a3791-ffdd-4c12-a78d-daf16dbd377c
+
 ## Try it on your computer
 
 You need [Node.js 24](https://nodejs.org/).
