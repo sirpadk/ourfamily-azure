@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { privateFolder, settingsFile } from "./local-settings.ts";
 import { createLiveKey, liveKey, liveOrigin, setLiveOrigin } from "./live.ts";
 import { approveOption, extras, type Tools } from "./owner-commands.ts";
+import "./hide.ts";
 import "./link.ts";
 type Item = {
   id: string;
@@ -102,6 +103,8 @@ const reasons: Record<string, string> = {
   person: "no such person in the tree.",
   deceased: "the archive says that this person has died.",
   taken: "another account is already linked to this person.",
+  papers: "decide about every document first: keep or remove.",
+  missing: "not found. Check the id.",
   signin: "the site did not accept the owner key.",
 };
 export async function run(

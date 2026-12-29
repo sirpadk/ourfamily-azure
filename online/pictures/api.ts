@@ -3,6 +3,7 @@
 // access to somebody who is named on it. Naming somebody new opens it to that person's family at once.
 import type { Context } from "hono";
 import { z } from "zod";
+import { isPrivate } from "../../src/graph.ts";
 import type { Answer, Parts } from "../api/app.ts";
 import { familyView, type Account, type FamilyView } from "./family.ts";
 import { cleanJpeg } from "./jpeg.ts";
@@ -37,11 +38,23 @@ export const caption = (p: Words, hebrew: boolean) =>
   ([p.text.replace(/\s+/g, " "), p.year && "(" + p.year + ")"].filter(Boolean).join(" ") || today[hebrew ? "he" : "en"]).slice(0, 2000);
 export function pictures(options: { storage: string; store?: Pictures }) {
   const store = options.store || openPictures(options.storage);
+  // Only people who asked not to appear are on it.
+  const hiddenOnly = (v: FamilyView, p: Picture) => p.tags.length > 0 && p.tags.every((t) => !!v.veil?.ids.has(t.person));
+  // The same picture without the names of people who are hidden.
+  const veiled = ({ veil }: FamilyView, p: Picture): Picture => {
+    if (!veil) return p;
+    const clean = p.tags.some((t) => veil.ids.has(t.person)) ? veil.scrub.near : veil.scrub.far;
+    return {
+      ...p, by: veil.by(p.account, p.by), text: clean(p.text), ...(p.next && { next: { ...p.next, text: clean(p.next.text) } }),
+      tags: p.tags.filter((t) => !veil.ids.has(t.person)).map((t) => ({ ...t, by: veil.by(t.account, t.by) })),
+    };
+  };
   // An approved picture is open to whoever has full access to at least one person on it. Without a
   // name on it, it stays with the uploader and the owner.
   const sees = (v: FamilyView, s: Account, p?: Picture): p is Picture =>
     !!p &&
     p.state !== "deleting" &&
+    !hiddenOnly(v, p) &&
     (s.owner ||
       p.account === s.person.id ||
       (p.state === "approved" && p.tags.some((t) => v.open(t.person))));
@@ -67,7 +80,7 @@ export function pictures(options: { storage: string; store?: Pictures }) {
         portraits = portraitsOf(v, s, all, await store.portraits()),
         replaced = new Set(portraits.map((r) => r.person)),
         english = answer.english && { ...answer.english, [today.he]: today.en };
-      const shown = all.filter((p) => p.state === "approved" && sees(v, s, p));
+      const shown = all.filter((p) => p.state === "approved" && sees(v, s, p)).map((p) => veiled(v, p));
       const media = [
         ...answer.graph.media.map((m) =>
           m.kind === "portrait" && m.people.length === 1 && replaced.has(m.people[0])
@@ -135,7 +148,8 @@ export function pictures(options: { storage: string; store?: Pictures }) {
       return v ? work(c, s, v) : closed(c);
     };
     // One picture as this person may see it.
-    const shape = (p: Picture, s: Account, v: FamilyView) => {
+    const shape = (whole: Picture, s: Account, v: FamilyView) => {
+      const p = veiled(v, whole);
       const mine = p.account === s.person.id;
       return {
         id: p.id,
@@ -173,7 +187,7 @@ export function pictures(options: { storage: string; store?: Pictures }) {
           items = all.filter((p) => sees(v, s, p));
         return c.json({
           owner: s.owner,
-          self: s.person.tree || "",
+          self: v.veil?.ids.get(s.person.tree || "") || s.person.tree || "",
           limits: { fileBytes: limits.fileBytes, side: limits.side, thumbSide: limits.thumbSide, portraitSide: limits.portraitSide, year: limits.year, text: limits.text },
           people: choices(v.graph),
           items: items.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id)).map((p) => shape(p, s, v)),
@@ -297,7 +311,7 @@ export function pictures(options: { storage: string; store?: Pictures }) {
         const data = z.strictObject({ id: key, person: key, ...spot }).refine(inside).safeParse(await body(c));
         if (!data.success) return input(c);
         const { id, person, ...at } = data.data;
-        if (!v.known.has(person)) return c.json({ error: "person" }, 400);
+        if (!v.known.has(person) || isPrivate(person)) return c.json({ error: "person" }, 400);
         const tag = { id: newId("t"), person, ...at, account: s.person.id, by: s.person.name, at: now() };
         const r = await store.change<"missing" | "already" | "many">(id, (p) => {
           if (!sees(v, s, p)) return "missing";
@@ -350,7 +364,7 @@ export function pictures(options: { storage: string; store?: Pictures }) {
       owner(async (c, s, v) => {
         // Also the moment to complete deletions that stopped half way.
         await store.tidy(now()).catch(() => {});
-        const items = (await store.all()).filter((p) => p.state !== "deleting").sort((a, b) => a.at - b.at);
+        const items = (await store.all()).filter((p) => p.state !== "deleting" && !hiddenOnly(v, p)).sort((a, b) => a.at - b.at);
         return c.json({
           at: now(),
           items: items.map((p) => ({ ...shape(p, s, v), sha256: p.sha256 })),
@@ -359,7 +373,16 @@ export function pictures(options: { storage: string; store?: Pictures }) {
         });
       }),
     );
-    app.get("/owner/pictures/history", async (c) => c.json({ items: await store.history() }));
+    app.get(
+      "/owner/pictures/history",
+      owner(async (c, _, { veil }) =>
+        c.json({
+          items: (await store.history())
+            .filter((l) => !l.person || !veil?.ids.has(l.person))
+            .map((l) => ({ ...l, by: veil?.by(l.account, l.by) ?? l.by })),
+        }),
+      ),
+    );
     app.get("/owner/pictures/file/:id", async (c) => {
       const id = c.req.param("id") || "",
         p = recordId.test(id) ? await store.picture(id) : undefined;
@@ -414,7 +437,7 @@ export function pictures(options: { storage: string; store?: Pictures }) {
           });
         const image = form && (await part(form, "image"));
         if (!data.success || !image) return input(c);
-        if (!v.known.has(data.data.person)) return c.json({ error: "person" }, 400);
+        if (!v.known.has(data.data.person) || isPrivate(data.data.person)) return c.json({ error: "person" }, 400);
         let cut: Buffer;
         try {
           cut = small(image, limits.portraitSide);

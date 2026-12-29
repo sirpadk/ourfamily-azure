@@ -2,7 +2,8 @@
 // years only, and full details of close family, see closeTo.
 // The answer is rebuilt from the fields listed here, so a new kind of record or field stays hidden
 // until somebody adds it.
-import { isMarriedName, type Graph } from "../../src/graph.ts";
+import { isMarriedName, isPrivate, type Graph } from "../../src/graph.ts";
+import type { Veil } from "../hidden/api.ts";
 
 type Row = Record<string, any>;
 export type Tree = {
@@ -11,6 +12,8 @@ export type Tree = {
   site: Row;
   mode: string;
   english?: Record<string, string>;
+  // Who is hidden, for the server only. It is never part of an answer.
+  veil?: Veil;
 };
 const shown: Record<string, string[]> = {
   people: ["id", "name", "names", "aliases", "born", "died", "life", "summary", "sources", "status"],
@@ -96,11 +99,13 @@ export function yearOnly(text?: string) {
   return (/בערך|בקירוב|משוער|סביב|about|circa|^c\.|\d\s?[-–]\s?\d{4}/i.test(text!) ? "c. " : "") + year;
 }
 
-export function memberView(tree: Tree, self: string) {
+export function memberView(tree: Tree, account: string) {
+  // Somebody who is hidden still belongs to the family and sees the same as before.
+  const self = tree.veil?.ids.get(account) || account;
   const g = tree.graph,
     listed = g.people.filter((p) => !p.private),
     known = new Set(listed.map((p) => p.id)),
-    full = new Set([...closeTo(g, self)].filter((id) => known.has(id))),
+    full = new Set([...closeTo(g, self)].filter((id) => known.has(id) && !isPrivate(id))),
     open = (id: string) => full.has(id);
   // An event belongs to everyone in it, but a birth or a death only to the one it is about.
   const event = (e: Row) => {

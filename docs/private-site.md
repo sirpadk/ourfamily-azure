@@ -67,6 +67,24 @@ Pictures in your archive are uploaded as they are, so a relative who may open on
 
 The app setting `SITE_LANGUAGE` (`en` or `he`) chooses the language of that text. Visitors choose Hebrew or English on the site.
 
+## Somebody who does not want to be in the tree
+
+A relative can ask on the page `/hide/`, which the privacy page links to. They are hidden at once: the tree shows only "Private person", without a name, dates, pictures or story. The tie to parents, partners and children stays. You approve, decline with an explanation, or decide later. Until the deletion itself they can change their mind. Children under 18 are hidden too, but only when every living parent asked. A child whose age is not known stays.
+
+You can also do it yourself: `npm run owner live hide <person>` shows what it means, and changes nothing.
+
+**After you approve, delete the details for good.** There is no way back after the first command:
+
+```sh
+npm run online:private -- <archive folder> --live --write
+npm run online:pack -- <archive folder> --live
+npm run online:private -- <archive folder> --live --finish
+```
+
+Bring home changes from relatives first. Without `--write` the first command only shows who waits. It also lists text files and older copies beside the archive that still have the name. It does not touch those, and it cannot read scans or PDF files. Backups are yours to clean.
+
+People who know the family can still work out who the private person is.
+
 ## How it works
 
 - `online/pages` holds the login, owner, picture and suggestion pages. `web` is the family viewer, served under `/family/`.

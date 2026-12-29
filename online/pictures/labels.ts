@@ -1,6 +1,6 @@
 // The name of a person in the list, on a tag and in the filter. It is built in one place, so it is
 // the same everywhere, and from the tree itself on every request, so it is never out of date.
-import type { Graph } from "../../src/graph.ts";
+import { isPrivate, type Graph } from "../../src/graph.ts";
 import { dateYears } from "../../src/dates.ts";
 
 // Hebrew and English.
@@ -38,7 +38,7 @@ export function choices(g: Graph): Choice[] {
     ...(parents.get(id) || []).map((n): Label => ["הורה: " + n, "parent: " + n]),
     ...(partners.get(id) || []).map((n): Label => ["בן או בת זוג: " + n, "partner: " + n]),
   ];
-  const rows = [...people.values()].map((p) => {
+  const rows = [...people.values()].filter((p) => !isPrivate(p.id)).map((p) => {
     const year = bornIn(g, p);
     const notes: Label[] = year ? [[year + "", year + ""]] : [];
     return { id: p.id, name: p.name, year, notes, more: relatives(p.id) };

@@ -34,6 +34,7 @@
     "build:online": "node --import tsx online/tools/build.ts",
     "online:pictures": "node --import tsx online/tools/pictures.ts",
     "online:changes": "node --import tsx online/tools/changes.ts",
+    "online:private": "node --import tsx online/tools/private.ts",
     "online:publish": "npx --yes @azure/static-web-apps-cli@2.1.0 deploy dist-online/site --api-location dist-online/api --api-language node --api-version 22 --env production",
     "online:pack": "node --import tsx online/tools/pack.ts",
     "verify": "npm run check && npm test",

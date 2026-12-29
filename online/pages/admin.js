@@ -8,6 +8,7 @@ let pending = [],
   tickets = [],
   pictures = 0,
   changes = 0,
+  hidden = 0,
   failed = "";
 // Names come from strangers. They are only ever set as text.
 const el = (tag, text, more = {}) =>
@@ -47,6 +48,8 @@ const linkTo = (p) => {
   const taken = new Set(people.filter((x) => x.id !== p.id).map((x) => x.tree));
   select.append(
     new Option(t("notLinked"), ""),
+    // Somebody who is hidden is not in the list, but the account is still linked.
+    ...(p.tree && !family.some((f) => f.id === p.tree) ? [new Option(t("private"), p.tree)] : []),
     ...family
       .filter((f) => !taken.has(f.id))
       .map((f) => {
@@ -106,7 +109,7 @@ function show() {
       return a;
     }),
   );
-  for (const [id, count] of Object.entries({ pictures, changes })) {
+  for (const [id, count] of Object.entries({ pictures, changes, hidden })) {
     const link = document.querySelector("#" + id + " a");
     link.parentElement.hidden = false;
     link.textContent = count ? t(id + "Waiting") + count : t(id + "None");
@@ -161,12 +164,13 @@ function show() {
   );
 }
 async function load() {
-  const [a, b, c, d, e] = await Promise.all(
-    ["owner/pending", "owner/people", "owner/tree-people", "owner/pictures", "owner/changes"].map((path) => call(path)),
+  const [a, b, c, d, e, h] = await Promise.all(
+    ["owner/pending", "owner/people", "owner/tree-people", "owner/pictures", "owner/changes", "owner/hidden"].map((path) => call(path)),
   );
   family = c.items;
   pictures = d.items.filter((p) => p.state === "waiting" || p.next).length;
   changes = e.waiting;
+  hidden = h.items.filter((x) => x.state === "waiting").length;
   pending = a.items;
   people = b.items;
 }
