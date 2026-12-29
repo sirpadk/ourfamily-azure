@@ -57,6 +57,8 @@ npm run online:pack -- <archive folder> --live
 
 The first command only lists what is new.
 
+Pictures in your archive are uploaded as they are, so a relative who may open one can also read the place and the camera details that a phone may have saved in it.
+
 ## Approving relatives
 
 `npm run owner live list` shows who is waiting, and `npm run owner live approve 1 is <id>` approves one person and links them to their place in the tree. The site sends no mail: you get a text to send yourself. The same can be done on the **Manage access** page. `npm run owner` lists all commands.

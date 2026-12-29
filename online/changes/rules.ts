@@ -44,7 +44,7 @@ export function forFamily(shown: Graph, rows: Change[]): Graph {
   const hides = rows.filter((c) => c.kind === "hide" && accepted(c) && c.field);
   if (!hides.length) return shown;
   const g = { ...shown };
-  for (const c of hides) conceal(g, c.person, c.field as Field);
+  for (const c of hides) conceal(g, c.person, c.field as Field, slot(rows, c.person, c.field).map((x) => x.id));
   return g;
 }
 // A step parent, a foster parent or an uncertain parent gives no rights.

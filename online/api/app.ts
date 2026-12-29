@@ -12,7 +12,7 @@ import {
   sha256,
   token,
 } from "./crypto.ts";
-import { countryOf, visitorAddress } from "./country.ts";
+import { countryOf, visitorAddress, visitorNetwork } from "./country.ts";
 import { hasDied, memberView, type Tree } from "./levels.ts";
 import { mail, minutes } from "./mail.ts";
 import { personId, type Person, type Store } from "./store.ts";
@@ -164,6 +164,7 @@ export function createApi(options: {
   };
   const address = (c: Context) =>
     visitorAddress(c.req.header(settings.ipHeader), settings);
+  const network = (c: Context) => visitorNetwork(address(c));
   // Counters hold a keyed hash that changes meaning with the secret, not an address or email.
   const allow = async (
     _: Context,
@@ -218,8 +219,11 @@ export function createApi(options: {
       if (!input.success) return c.json({ error: "login" }, 401);
       const { email, password, remember } = input.data;
       if (
-        !(await allow(c, "login-address", address(c), 60, 15 * minute)) ||
-        !(await allow(c, "login-email", email, 10, 15 * minute))
+        !(await allow(c, "login-address", network(c), 60, 15 * minute)) ||
+        // One visitor is stopped early, and only their own tries count towards the higher limit for
+        // everybody together. So a stranger in one place cannot keep a relative out.
+        !(await allow(c, "login-pair", email + " " + network(c), 10, 15 * minute)) ||
+        !(await allow(c, "login-email", email, 100, 15 * minute))
       )
         return slow(c);
       const person = await store.person(personId(email));
@@ -274,7 +278,7 @@ export function createApi(options: {
       if (!input.success) return c.json({ error: "input" }, 400);
       const { email, name, about = "" } = input.data;
       if (
-        !(await allow(c, "request-address", address(c), 10, hour)) ||
+        !(await allow(c, "request-address", network(c), 10, hour)) ||
         !(await allow(c, "request-email", email, 5, hour))
       )
         return slow(c);
@@ -308,7 +312,7 @@ tree: "",
       if (!input.success) return c.json({ error: "input" }, 400);
       const { email } = input.data;
       if (
-        !(await allow(c, "forgot-address", address(c), 10, hour)) ||
+        !(await allow(c, "forgot-address", network(c), 10, hour)) ||
         !(await allow(c, "forgot-email", email, 5, hour))
       )
         return slow(c);
@@ -344,7 +348,7 @@ tree: "",
         );
       const { email, code, password } = input.data;
       if (
-        !(await allow(c, "code-address", address(c), 60, 15 * minute)) ||
+        !(await allow(c, "code-address", network(c), 60, 15 * minute)) ||
         !(await allow(c, "code-email", email, 15, 15 * minute))
       )
         return slow(c);

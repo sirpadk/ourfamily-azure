@@ -384,6 +384,21 @@ test("the limits hold when uploads arrive together", async () => {
   assert.equal((await fresh.upload("lea")).status, 200);
 });
 
+test("one relative cannot fill the site, also with uploads that arrive together", async () => {
+  const s = await site(),
+    { each } = limits;
+  try {
+    limits.each = 2;
+    const all = await Promise.all(Array.from({ length: 4 }, () => s.upload("lea")));
+    assert.deepEqual(all.map((r) => r.json.error || "ok").sort(), ["ok", "ok", "quota", "quota"]);
+    assert.equal((await s.blobs()).length, 4);
+    assert.equal((await s.upload("tom")).status, 200);
+    for (let i = 0; i < 3; i++) assert.equal((await s.upload("owner")).status, 200);
+  } finally {
+    limits.each = each;
+  }
+});
+
 test("portraits belong to the owner and go with the picture and the name", async () => {
   const s = await site();
   const id = (await s.upload("lea")).json.item.id;

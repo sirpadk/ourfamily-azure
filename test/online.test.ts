@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApi } from "../online/api/app.ts";
-import { visitorAddress } from "../online/api/country.ts";
+import { visitorAddress, visitorNetwork } from "../online/api/country.ts";
 import { mail } from "../online/api/mail.ts";
 import { readSettings, type Settings } from "../online/api/settings.ts";
 import { openStore } from "../online/api/store.ts";
@@ -269,10 +269,30 @@ test("answers never tell whether an email is known", async () => {
   );
 });
 
-test("attempts are limited per email", async () => {
-  const email = "limit@example.test";
-  for (let i = 0; i < 10; i++) assert.equal((await signIn(email)).status, 401);
-  assert.equal((await signIn(email)).status, 429);
+test("attempts are limited per visitor and per email, and a stranger locks nobody out", async () => {
+  const email = "limit@example.test",
+    cookie = await member(email);
+  assert.ok(cookie);
+  const from = (ip: string, secret = "not the password") =>
+    call("login", { email, password: secret, remember: false }, { ip }).then((r) => r.status);
+  // One IPv6 network is one visitor, whatever the rest of the address says.
+  for (let i = 0; i < 10; i++) assert.equal(await from("2001:db8:1:2::" + i), 401);
+  for (let i = 0; i < 5; i++) assert.equal(await from("2001:db8:1:2:a::" + i, password), 429);
+  assert.equal(await from("9.9.9.1", password), 200);
+  // Everybody together still has a limit: 10 tries and 2 good ones are already counted.
+  for (let i = 0; i < 88; i += 4)
+    await Promise.all([0, 1, 2, 3].map((n) => from("9.9.8." + (i + n)).then((r) => assert.equal(r, 401))));
+  assert.equal(await from("9.9.9.2", password), 429);
+  for (const [address, network] of [
+    ["2001:0DB8:1:2:3:4:5:6", "2001:db8:1:2"],
+    ["2001:db8::1", "2001:db8:0:0"],
+    ["::1", "0:0:0:0"],
+    ["64:ff9b::1.2.3.4", "64:ff9b:0:0"],
+    ["::ffff:1.2.3.4", "1.2.3.4"],
+    ["1.2.3.4", "1.2.3.4"],
+    ["", ""],
+  ])
+    assert.equal(visitorNetwork(address), network, address);
   // The visitor can invent the start of the header, but not the entry that Azure adds.
   const hops = { ipHops: 2 };
   assert.equal(

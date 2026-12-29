@@ -13,7 +13,7 @@
   "scripts": {
     "build": "npm run build:viewer && node bin.mjs build",
     "check": "tsc --noEmit",
-    "test": "node --import tsx --test test/*.test.ts",
+    "test": "node --import tsx --test \"test/!(pictures-browser).test.ts\" && node --import tsx --test test/pictures-browser.test.ts",
     "init": "node bin.mjs init",
     "demo": "node bin.mjs demo",
     "validate": "node bin.mjs validate",
