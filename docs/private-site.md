@@ -19,6 +19,8 @@ npm run online
 
 Open http://localhost:8830. The family is invented. In a second window, `npm run owner start` gives the first code of the owner, `owner@example.test`.
 
+**No family tree yet?** [Start one with an AI and a beginner prompt](first-tree.md).
+
 ## What it costs
 
 | Part | Plan | Cost |
