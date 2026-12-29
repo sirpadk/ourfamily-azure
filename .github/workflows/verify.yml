@@ -29,3 +29,32 @@ jobs:
       - run: npx playwright-core install --with-deps chromium
       - name: Type-check, build and test
         run: npm run verify
+
+  mac:
+    name: Mac
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx playwright-core install chromium
+      - name: Type-check, build and test
+        run: npm run verify
+      - name: Create an owner key that only this user can read
+        run: |
+          npm run owner live key
+          test "$(stat -f %Lp .online/owner-key)" = 600
+      - name: Open the login site with the invented family
+        run: |
+          npm run online > online.log 2>&1 &
+          for i in $(seq 60); do curl -sf -o /dev/null http://localhost:8830 && break; sleep 2; done
+          cat online.log
+          curl -sf -o /dev/null http://localhost:8830
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8830/api/tree)" = 401
+          npm run owner start
