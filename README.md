@@ -13,6 +13,8 @@ Everything in OurFamily.md is still here: plain files, the tree, the timeline, t
 
 **[Set up your private site](docs/private-site.md)** · [מדריך בעברית](docs/private-site.he.md) · or try it now with an invented family: `npm ci`, then `npm run online`.
 
+**No family tree yet?** [Start one with an AI and this beginner prompt](docs/first-tree.md) · [בעברית](docs/first-tree.he.md)
+
 **Watch the whole setup, step by step (5:30, with subtitles).** The family in the video is invented.
 
 https://github.com/user-attachments/assets/960a3791-ffdd-4c12-a78d-daf16dbd377c
