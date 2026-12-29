@@ -12,7 +12,7 @@ import { forFamily, isHidden, judge, latest, slot, standing, world, type Who, ty
 import { changeId, openChanges, type Change, type Changes } from "./store.ts";
 
 const hour = 3_600_000;
-export const limits = { total: 5000, open: 200, sendsPerHour: 200, line: 200, text: 8000, how: 500, talk: 20 };
+export const limits = { total: 5000, each: 500, open: 200, sendsPerHour: 200, line: 200, text: 8000, how: 500, talk: 20 };
 const recordId = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$/;
 const key = z.string().regex(recordId);
 // Control characters and marks that reverse the reading direction can disguise a text.
@@ -204,6 +204,9 @@ export function changes(options: { storage: string; store?: Changes }) {
           if (known) return { save: [], answer: { state: known.state, again: true } };
           if (rows.length >= limits.total) return { save: [], answer: { error: "full" } };
           const mine = rows.filter((x) => x.account === s.person.id && pending.includes(x.state));
+          // Everything counts, also what was withdrawn, so one account cannot fill the list for all.
+          if (!s.owner && rows.filter((x) => x.account === s.person.id).length >= limits.each)
+            return { save: [], answer: { error: "quota" } };
           if (!s.owner && mine.length >= limits.open) return { save: [], answer: { error: "many" } };
           const w = world(tree.graph, rows);
           let row: Row = {

@@ -77,6 +77,7 @@ const words: Record<string, [string, string]> = {
   "error-year": ["צריך שנה בת ארבע ספרות, למשל 1984.", "Include a year with four digits, such as 1984."],
   "error-slow": ["היו יותר מדי שינויים בשעה האחרונה. אפשר להמשיך מאוחר יותר.", "Too many changes in the last hour. Continue later."],
   "error-many": ["יש יותר מדי הצעות שממתינות. צריך לחכות לבדיקה.", "Too many suggestions are waiting. Wait for the review."],
+  "error-quota": ["הגעת למספר השינויים המרבי לאדם אחד. אפשר לפנות לבעל האתר.", "You have reached the most changes for one person. Contact the site owner."],
   "error-other": ["משהו השתבש ושום דבר לא נשמר. מה שכתבתם נשאר כאן.", "Something went wrong and nothing was saved. What you typed is still here."],
 };
 const w = (key: string) => words[key][isHebrew() ? 0 : 1];

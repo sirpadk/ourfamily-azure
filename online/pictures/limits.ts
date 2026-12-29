@@ -2,6 +2,8 @@
 export const limits = {
   // All pictures on the site together.
   total: 2000,
+  // Pictures of one relative. The owner may fill the site.
+  each: 300,
   uploadsPerHour: 100,
   // Changes of text, names and deletions, per person.
   editsPerHour: 600,

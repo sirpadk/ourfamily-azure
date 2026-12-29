@@ -81,6 +81,7 @@ const words = {
   "error-missing": ["ההצעה כבר לא כאן.", "The suggestion is no longer here."],
   "error-slow": ["היו יותר מדי פעולות בשעה האחרונה. אפשר להמשיך מאוחר יותר.", "Too many actions in the last hour. Continue later."],
   "error-many": ["יש יותר מדי הצעות או הודעות פתוחות.", "Too many open suggestions or messages."],
+  "error-quota": ["הגעת למספר השינויים המרבי לאדם אחד. אפשר לפנות לבעל האתר.", "You have reached the most changes for one person. Contact the site owner."],
   "error-other": ["משהו השתבש ושום דבר לא נשמר. אפשר לנסות שוב.", "Something went wrong and nothing was saved. Try again."],
 };
 const at = () => (locale() === "he" ? 0 : 1);
