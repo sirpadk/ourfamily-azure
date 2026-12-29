@@ -24,7 +24,7 @@ import {
   setStaticFiles,
   type Selection,
 } from "./common";
-import type { Graph } from "../src/graph";
+import { isPrivate, type Graph } from "../src/graph";
 import { Tree } from "./tree";
 import { Timeline, Find, Detail } from "./history";
 import { Sources } from "./sources";
@@ -212,8 +212,18 @@ function Explorer({
   language: React.ReactNode;
   reload: () => Promise<unknown>;
 }) {
-  const { graph: g, site, mode } = data;
-  const limited = useMemo(() => new Set(data.limited), [data.limited]);
+  const { site, mode } = data,
+    hebrew = isHebrew();
+  // Somebody who asked not to appear has the same words for a name, in the language of the visitor.
+  const g = useMemo(
+    () => ({ ...data.graph, people: data.graph.people.map((p) => (isPrivate(p.id) ? { ...p, name: ui("Private person") } : p)) }),
+    [data.graph, hebrew],
+  );
+  // Whose card does not open. Somebody who asked not to appear has no card for anybody.
+  const limited = useMemo(
+    () => new Set([...(data.limited || []), ...g.people.map((p) => p.id).filter(isPrivate)]),
+    [data.limited, g],
+  );
   // A member without details of anybody has nothing to see on the other pages.
   const pages = views.filter(
     (v) =>

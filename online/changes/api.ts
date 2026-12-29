@@ -40,7 +40,14 @@ const blank = {
 type Error = { error: string };
 const failed = (x: object): x is Error => "error" in x;
 
-export function changes(options: { storage: string; store?: Changes }) {
+export function changes(options: {
+  storage: string;
+  store?: Changes;
+  // Whether somebody with this name asked not to appear, see online/hidden.
+  knows?: (g: Tree["graph"], name: string) => Promise<boolean>;
+  // Whether somebody is being deleted from the archive right now.
+  busy?: () => Promise<boolean>;
+}) {
   const store = options.store || openChanges(options.storage);
   let accounts: Parts["store"] | undefined;
   // Tree people who have an account of their own, beside this one.
@@ -68,7 +75,7 @@ export function changes(options: { storage: string; store?: Changes }) {
         ...answer,
         changes: {
           mine: v.graph.people.filter((p) => v.open(p.id) && !standing(v.graph, who, p.id)).map((p) => p.id),
-          told: told.map((c) => ({ person: c.person, field: c.field, by: c.by, at: c.doneAt })),
+          told: told.map((c) => ({ person: c.person, field: c.field, by: answer.veil?.by(c.account, c.by) ?? c.by, at: c.doneAt })),
           waiting: rows
             .filter((c) => c.account === s.person.id && pending.includes(c.state) && v.open(c.person))
             .map((c) => ({ person: c.person, field: c.field, kind: c.kind, value: c.value.slice(0, 200), asked: c.state === "asked" })),
@@ -81,7 +88,7 @@ export function changes(options: { storage: string; store?: Changes }) {
     },
   };
 
-  function routes({ app, now, signedIn, locked, allow, family, archive }: Parts) {
+  function routes({ app, now, signedIn, locked, allow, family, archive, hasOwnerKey }: Parts) {
     const bad = (c: Context, error = "input", status: 400 | 403 | 404 | 409 | 429 | 503 = 400) => c.json({ error }, status);
     const body = (c: Context) => c.req.json().catch(() => undefined);
     const reply = (c: Context, r: object) =>
@@ -115,6 +122,25 @@ export function changes(options: { storage: string; store?: Changes }) {
       doneAt: later(rows),
       ...(c.kind === "field" && c.field && { before: read(w.shown, c.person, c.field), base: read(w.base, c.person, c.field) }),
     });
+    // Nothing is told about somebody who is hidden. A row that added a person stays, the ties hang on it.
+    const seen = (rows: Row[], v: FamilyView) => {
+      const { veil } = v;
+      if (!veil) return rows;
+      const gone = (id: string) => veil.ids.has(id);
+      return rows
+        .filter((r) => r.kind === "person" ? !gone(newPersonId(r.id)) : !gone(r.person))
+        .map((r) => {
+          const clean = gone(r.person) || gone(r.other) ? veil.scrub.near : veil.scrub.far;
+          return {
+            ...r, by: veil.by(r.account, r.by), value: clean(r.value), how: clean(r.how), before: clean(r.before),
+            talk: r.talk.map((t) => ({ ...t, text: clean(t.text) })), log: r.log.map((l) => ({ ...l, by: veil.by(r.account, l.by) })),
+          };
+        });
+    };
+    // Whether this change would bring back somebody who asked not to appear.
+    const returns = async (tree: Tree, rows: Row[], r: Pick<Row, "kind" | "field" | "value">) =>
+      !!options.knows && (r.kind === "person" || (r.kind === "field" && r.field === "name")) &&
+      (await options.knows(world(tree.graph, rows).shown, r.value));
     // What the sender may read about it.
     const shape = (c: Row, v: FamilyView, rows: Row[], who: Who) => ({
       id: c.id, kind: c.kind, state: c.state, rev: c.rev, person: v.known.has(c.person) ? c.person : "", field: c.field,
@@ -139,7 +165,7 @@ export function changes(options: { storage: string; store?: Changes }) {
           people: choices(v.graph),
           open: v.graph.people.filter((p) => v.open(p.id)).map((p) => p.id),
           limits: { line: limits.line, text: limits.text, how: limits.how },
-          items: rows
+          items: seen(rows, v)
             .filter((r) => r.account === who.account && !r.restored)
             .sort((a, b) => b.at - a.at)
             .slice(0, 200)
@@ -196,6 +222,8 @@ export function changes(options: { storage: string; store?: Changes }) {
           if ((d.field === "born" || d.field === "died") && d.value && !yearIn(d.value)) return bad(c, "year");
         }
         if (d.kind === "person" && d.born && !yearIn(d.born)) return bad(c, "year");
+        const back = await returns(tree, await store.all(), { kind: d.kind, field: d.kind === "field" ? d.field : "", value: "value" in d ? d.value : "" });
+        if (back && s.owner) return bad(c, "private", 409);
         const { key: once, ...rest } = d;
         const id = changeId(s.person.id, once);
         const r = await store.change<object>((rows) => {
@@ -223,6 +251,7 @@ export function changes(options: { storage: string; store?: Changes }) {
             d.kind === "field" ? judge(w, rows, who, d.person, d.field)
             : d.kind === "memory" ? standing(w.shown, who, d.person)
             : s.owner && d.kind !== "other" ? "" : "always";
+          if (back) row.reason = "private";
           if (!row.reason) row = log(accept(row, rows, w, s.owner), s.person.name, "accepted");
           // A newer suggestion for the same detail takes the place of the older one.
           const old = mine
@@ -313,9 +342,17 @@ export function changes(options: { storage: string; store?: Changes }) {
     app.get(
       "/owner/changes",
       owner(async (c, _, v, tree, who) => {
-        const rows = await store.all(),
-          w = world(tree.graph, rows),
+        const all = await store.all(),
+          // The script that copies into the archive needs the rows as they are.
+          raw = hasOwnerKey(c);
+        // Copying now would bring the name back into the archive.
+        if (raw && (await options.busy?.())) return bad(c, "deleting", 409);
+        const rows = raw ? all.filter((r) => r.kind === "person" || !v.veil?.ids.has(r.person)) : seen(all, v),
+          w = world(tree.graph, all),
           linked = new Map((await accounts!.everyone()).map((p) => [p.id, p.tree]));
+        // The name as it was typed, so that the owner can tell whether it is the same person.
+        const known = new Map<string, string>();
+        for (const r of all) if (pending.includes(r.state) && (await returns(tree, all, r))) known.set(r.id, r.value);
         return c.json({
           waiting: rows.filter((r) => r.state === "waiting").length,
           people: choices(v.graph),
@@ -334,6 +371,8 @@ export function changes(options: { storage: string; store?: Changes }) {
                 tree: linked.get(r.account) || "",
                 ...(field && { current: read(w.shown, r.person, field), documented: documented(w.base, r.person, field) }),
                 differs,
+                ...(known.has(r.id) && { private: true, value: known.get(r.id) }),
+                ...(raw && { person: r.person, other: r.other }),
                 redo: r.state === "rejected" || r.state === "research" || r.state === "done",
               };
             }),
@@ -349,12 +388,17 @@ export function changes(options: { storage: string; store?: Changes }) {
             to: z.enum(["accepted", "rejected", "asked", "research", "done", "waiting"]),
             note: long(limits.how).default(""),
             current: z.string().max(limits.text * 2).optional(),
+            // The owner read that somebody with this name asked not to appear, and it is somebody else.
+            anyway: z.boolean().default(false),
           })
           .safeParse(await body(c));
         if (!data.success) return bad(c);
-        const { id, rev, to, note, current } = data.data;
+        const { id, rev, to, note, current, anyway } = data.data;
         if (to === "asked" && !note) return bad(c, "empty");
-        const by = s.person.name;
+        const by = s.person.name,
+          all = to === "accepted" && !anyway ? await store.all() : [],
+          it = all.find((x) => x.id === id);
+        if (it && (await returns(tree, all, it))) return bad(c, "private", 409);
         return reply(
           c,
           await edit(id, rev, (x, rows) => {

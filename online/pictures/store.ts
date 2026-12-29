@@ -4,6 +4,7 @@
 import { TableClient, odata, type TransactionAction } from "@azure/data-tables";
 import { BlobServiceClient } from "@azure/storage-blob";
 import { createHash, randomBytes } from "node:crypto";
+import type { Veil } from "../hidden/api.ts";
 
 export type State = "waiting" | "approved" | "rejected" | "deleting";
 export type Words = { year: string; text: string };
@@ -260,6 +261,35 @@ export function openPictures(storage: string) {
       });
       if (old) await blobs.getBlobClient("portraits/" + old.file).deleteIfExists().catch(() => {});
       return !!old;
+    },
+    // Somebody was deleted. Pictures of them alone go with their files, and their name leaves all the others.
+    async forget({ ids, scrub, by }: Veil, now: number) {
+      const gone = (id?: string) => !!id && ids.has(id),
+        writer = (x: { account: string; by: string }) => by(x.account, x.by);
+      for (const p of await store.all()) {
+        const touched = p.tags.some((t) => gone(t.person)),
+          alone = touched && p.tags.every((t) => gone(t.person)),
+          clean = touched ? scrub.near : scrub.far;
+        const next: Picture = {
+          ...p, by: writer(p), year: clean(p.year), text: clean(p.text), ...(p.next && { next: { ...p.next, year: clean(p.next.year), text: clean(p.next.text) } }),
+          tags: p.tags.filter((t) => !gone(t.person)).map((t) => ({ ...t, by: writer(t) })),
+          ...(alone && { state: "deleting" as const }),
+        };
+        if (alone || JSON.stringify(next) !== JSON.stringify(p)) await store.change<"never">(p.id, (now) => ({ picture: now.rev === p.rev ? next : { ...now, tags: now.tags.filter((t) => !gone(t.person)) } }));
+        if (alone) await store.finish(p.id);
+      }
+      await open();
+      for await (const r of table.listEntities<any>({ queryOptions: { filter: odata`PartitionKey eq ${P}` } })) {
+        const data = JSON.parse(r.data);
+        if (r.rowKey!.startsWith("r~") && gone(data.person)) {
+          if (data.file) await blobs.getBlobClient("portraits/" + data.file).deleteIfExists();
+          await table.deleteEntity(P, r.rowKey!, { etag: r.etag });
+        } else if (r.rowKey!.startsWith("l~")) {
+          const next = { ...data, by: writer(data), ...(gone(data.person) && { person: ids.get(data.person) }) };
+          if (JSON.stringify(next) !== r.data) await table.updateEntity(row(r.rowKey!, next), "Replace", { etag: r.etag });
+        }
+      }
+      await store.tidy(now);
     },
     // Completes deletions that stopped half way and removes files that no record knows.
     async tidy(now: number) {

@@ -186,6 +186,10 @@ export type Person = Graph["people"][number];
 export type Entry = Graph["events"][number];
 export type Place = Graph["places"][number];
 export type Media = Graph["media"][number];
+// Somebody who asked not to appear. Only the place in the family is left, see online/hidden.
+export const privateName = "אדם פרטי";
+export const privateEnglish = "Private person";
+export const isPrivate = (id: string) => /^private-[a-f0-9]{16}$/.test(id);
 // A name that the archive records as the one after marriage.
 export const isMarriedName = (n: { kind: string }) => /married|נישוא/i.test(n.kind);
 export class Problem extends Error {

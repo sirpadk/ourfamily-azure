@@ -3,11 +3,12 @@
 // are judged one after the other, each with the result of the other in view.
 import { TableClient, odata, type TransactionAction } from "@azure/data-tables";
 import { createHash } from "node:crypto";
-import type { Field, Relation } from "./facts.ts";
+import { newPersonId, type Field, type Relation } from "./facts.ts";
+import type { Veil } from "../hidden/api.ts";
 
 export type State = "waiting" | "asked" | "research" | "accepted" | "rejected" | "done" | "undone" | "withdrawn";
 export type Kind = "field" | "memory" | "person" | "hide" | "other";
-export type Reason = "" | "notLinked" | "notYours" | "ownAccount" | "documented" | "conflict" | "decided" | "death" | "always";
+export type Reason = "" | "notLinked" | "notYours" | "ownAccount" | "documented" | "conflict" | "decided" | "death" | "private" | "always";
 export type Change = {
   id: string;
   kind: Kind;
@@ -79,6 +80,32 @@ export function openChanges(storage: string) {
   }
   return {
     all,
+    // Somebody was deleted. What was sent about them goes, and everything else stays without their name.
+    async forget({ ids, scrub, by }: Veil) {
+      await open();
+      const to = (id: string) => ids.get(id) || id;
+      for await (const r of table.listEntities<any>({
+        queryOptions: { filter: odata`PartitionKey eq ${P} and RowKey ge ${"chg-"} and RowKey lt ${"chg-~"}` },
+      })) {
+        const c = unpack(r);
+        // Also the row that once added this person on the site, or they would come back.
+        if (ids.has(newPersonId(c.id)) || (ids.has(c.person) && c.kind !== "person")) {
+          await table.deleteEntity(P, c.id).catch((e) => {
+            if (status(e) !== 404) throw e;
+          });
+          continue;
+        }
+        const clean = ids.has(c.person) || ids.has(c.other) ? scrub.near : scrub.far;
+        const next: Change = {
+          ...c, person: to(c.person), other: to(c.other), by: by(c.account, c.by),
+          value: clean(c.value), how: clean(c.how), before: clean(c.before), base: clean(c.base),
+          talk: c.talk.map((t) => ({ ...t, text: clean(t.text) })),
+          log: c.log.map((l) => ({ ...l, by: l.by === c.by ? by(c.account, l.by) : scrub.far(l.by) })),
+        };
+        if (JSON.stringify(next) !== JSON.stringify(c))
+          await table.updateEntity({ partitionKey: P, rowKey: c.id, ...pack({ ...next, rev: c.rev + 1 }) }, "Replace", { etag: r.etag });
+      }
+    },
     // `work` sees everything as it is and returns the rows to save. It may run again.
     async change<T>(work: (rows: Change[]) => { save: Change[]; answer: T }): Promise<T> {
       await open();

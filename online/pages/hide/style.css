@@ -1,0 +1,15 @@
+#lists, #mine { display: grid; gap: 1rem; }
+#lists:empty { display: none; }
+.asks { display: grid; gap: 0.8rem; padding: 1.1rem 1.25rem; }
+.asks h3, .asks li, #mine li { overflow-wrap: anywhere; }
+.asks ul, #mine ul { display: grid; gap: 0.3rem; margin: 0; padding-inline-start: 1.2rem; border: 0; list-style: disc; }
+.asks li, #mine li { display: list-item; padding: 0; border: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.row button, #mine button { min-height: 44px; justify-self: start; }
+.asks form { display: grid; gap: 0.8rem; }
+.paper-choice { display: grid; gap: 0.4rem; margin: 0; padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.paper-choice legend { overflow-wrap: anywhere; padding-inline: 0.3rem; }
+.choice { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
+.choice input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; }
+.state { justify-self: start; padding: 0.1rem 0.7rem; border-radius: 99px; background: #1d443c17; font-size: 0.9rem; }
+.warn { padding: 0.6rem 0.9rem; border-radius: 8px; background: #f6dfb8; color: #5c3a06; }

@@ -23,7 +23,7 @@ export const yearIn = (s: string) => {
 };
 const person = (g: Graph, id: string) => g.people.find((p) => p.id === id);
 // A birth can also name the parents. The one it is about has the role, or comes first.
-const isAbout = (e: Entry, id: string) => {
+export const isAbout = (e: Entry, id: string) => {
   const roles = (e.roles || []).filter((r) => /^(child|newborn|deceased|principal|subject)$/i.test(r.role));
   return roles.length ? roles.some((r) => r.person === id) : e.people[0] === id;
 };

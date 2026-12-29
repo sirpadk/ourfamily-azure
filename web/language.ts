@@ -1,6 +1,7 @@
 // The archive content stays in its original languages. Only UI strings are translated.
 const hebrew: Record<string, string> = {
   "Manage access": "ניהול גישה",
+  "Private person": "אדם פרטי",
   Pictures: "תמונות",
   Suggestions: "הצעות",
   "My suggestions": "ההצעות שלי",

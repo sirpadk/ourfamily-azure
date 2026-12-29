@@ -13,6 +13,7 @@ import {
   token,
 } from "./crypto.ts";
 import { countryOf, visitorAddress, visitorNetwork } from "./country.ts";
+import { isPrivate } from "../../src/graph.ts";
 import { hasDied, memberView, type Tree } from "./levels.ts";
 import { mail, minutes } from "./mail.ts";
 import { personId, type Person, type Store } from "./store.ts";
@@ -403,7 +404,7 @@ tree: "",
     return tree && (options.revise ? options.revise(tree, owner) : tree);
   };
   const view = (tree: Tree, s: Account): Answer =>
-    s.owner ? tree : memberView(tree, s.person.tree || "");
+    s.owner ? tree : { ...memberView(tree, s.person.tree || ""), veil: tree.veil };
   const family = async (s: Account) => {
     const tree = await current(s.owner);
     return tree && view(tree, s);
@@ -457,8 +458,9 @@ tree: "",
     if (!s) return locked(c);
     const tree = await family(s);
     if (!tree) return c.json({ error: "Unable to open this record." }, 503);
+    const { veil: _, ...answer } = (await options.dress?.(tree, s)) || tree;
     return c.json({
-      ...((await options.dress?.(tree, s)) || tree),
+      ...answer,
       ...(s.owner && { admin: true }),
       // This site has pages for pictures, changes, invitations and privacy, so the viewer links to them.
       pages: true,
@@ -551,7 +553,7 @@ tree: "",
     const name = new Map(g?.people.map((p) => [p.id, p.name]));
     return c.json({
       items: (g?.people || [])
-        .filter((p) => !hasDied(p))
+        .filter((p) => !hasDied(p) && !isPrivate(p.id))
         .map((p) => ({
           id: p.id,
           name: p.name,
@@ -573,7 +575,7 @@ tree: "",
     if (settings.owners.includes(email)) return c.json({ error: "self" }, 400);
     if (person) {
       const found = (await current(true))?.graph.people.find((p) => p.id === person);
-      if (!found) return c.json({ error: "person" }, 404);
+      if (!found || isPrivate(person)) return c.json({ error: "person" }, 404);
       if (hasDied(found)) return c.json({ error: "deceased" }, 400);
       if ((await store.everyone()).some((p) => p.tree === person && p.email !== email))
         return c.json({ error: "taken" }, 409);

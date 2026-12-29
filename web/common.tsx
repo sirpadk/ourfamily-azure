@@ -3,7 +3,7 @@ import { ui } from "./language";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, X } from "lucide-react";
 import type { Editing } from "./edit";
-import type { Graph, Entry, Person } from "../src/graph";
+import { isPrivate, type Graph, type Entry, type Person } from "../src/graph";
 export type Selection = {
   kind: "person" | "event" | "place" | "media" | "source" | "organization";
   id: string;
@@ -38,6 +38,8 @@ export function dates(p: Person) {
       ].join(" – ");
 }
 export function years(p: Person) {
+  // Not "unknown": this person asked not to appear.
+  if (isPrivate(p.id)) return "";
   const short = (s?: string) => {
     if (!s) return;
     const yr = s.match(/\d{4}/)?.[0];

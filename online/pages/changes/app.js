@@ -108,6 +108,7 @@ function card(x, owner) {
   if (owner && waits) {
     if (x.documented) a.append(el("span", c("documented"), { className: "flag" }));
     for (const d of x.differs) a.append(el("span", d.by + " " + c("differs") + (d.value || c("nothing")).slice(0, 300), { className: "flag", dir: "auto" }));
+    if (x.private) a.append(el("span", c("known"), { className: "flag" }));
     if (x.kind === "other") a.append(el("span", c("free"), { className: "flag" }));
   }
   if (["field", "person"].includes(x.kind)) a.append(el("p", x.how ? c("how") + x.how : c("noHow"), { dir: "auto" }));
@@ -123,10 +124,10 @@ function card(x, owner) {
     return a;
   }
   const row = el("div", "", { className: "row" }),
-    decide = (to) => act("owner/changes/decide", { ...it, to, ...(x.kind === "field" && { current: x.current }) });
+    decide = (to, more) => act("owner/changes/decide", { ...it, to, ...(x.kind === "field" && { current: x.current }), ...more });
   if (owner && waits) {
     row.append(
-      x.kind === "other" ? button("handled", () => decide("done"), true) : button("accept", () => decide("accepted"), true),
+      x.kind === "other" ? button("handled", () => decide("done"), true) : button("accept", () => (!x.private || confirm(c("sureKnown"))) && decide("accepted", x.private && { anyway: true }), true),
       button("reject", () => open(x.id, "rejected")),
     );
     if (x.state !== "asked") row.append(button("ask", () => open(x.id, "asked")));
