@@ -13,7 +13,7 @@
       "minLength": 2,
       "maxLength": 40
     },
-    "region": {
+    "dataRegion": {
       "type": "string",
       "metadata": {
         "description": "Where the site and the family data are kept."
@@ -75,7 +75,7 @@
       "type": "Microsoft.Storage/storageAccounts",
       "apiVersion": "2023-05-01",
       "name": "[variables('storageName')]",
-      "location": "[parameters('region')]",
+      "location": "[parameters('dataRegion')]",
       "sku": {
         "name": "Standard_LRS"
       },
@@ -92,7 +92,7 @@
       "type": "Microsoft.Web/staticSites",
       "apiVersion": "2023-12-01",
       "name": "[parameters('siteName')]",
-      "location": "[parameters('region')]",
+      "location": "[parameters('dataRegion')]",
       "sku": {
         "name": "Free",
         "tier": "Free"

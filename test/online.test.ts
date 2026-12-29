@@ -491,7 +491,8 @@ test("the mail text follows the language of the site", () => {
 test("bad settings are refused without showing their value", () => {
   assert.throws(
     () => readSettings({ ...local, CODE_SECRET: "tiny-secret" }),
-    (e: Error) => /CODE_SECRET/.test(e.message) && !e.message.includes("tiny"),
+    (e: Error & { setting?: string }) =>
+      e.setting === "CODE_SECRET" && /CODE_SECRET/.test(e.message) && !e.message.includes("tiny"),
   );
   assert.throws(() =>
     readSettings({ ...local, SITE_ORIGIN: "http://example.org" }),

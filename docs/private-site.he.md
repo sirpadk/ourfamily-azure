@@ -31,9 +31,9 @@ Azure דורש אמצעי תשלום. בדקו את המחירים העדכני�
 ## להעלות לרשת
 
 1. **יוצרים מפתח בעלים.** הפקודה `npm run owner live key` שומרת מפתח סודי במחשב ומציגה רק את הגיבוב (hash) שלו. מעתיקים את מה שמופיע אחרי `OWNER_KEY_HASH=`. את המפתח עצמו לא מוסרים לאיש. ב־Windows הוא מוצפן למשתמש שלכם. ב־macOS וב־Linux זה קובץ שרק המשתמש שלכם יכול לקרוא, ולכן כדאי דיסק מוצפן.
-2. **יוצרים את המשאבים.** בפורטל של Azure מחפשים **Deploy a custom template**, בוחרים **Build your own template in the editor**, טוענים את הקובץ [`infra/azure.json`](../infra/azure.json) ושומרים. בוחרים קבוצת משאבים חדשה וממלאים את שם האתר, המייל שלכם והגיבוב. הכתובת מופיעה תחת **Outputs**.
-3. **מפרסמים את התוכנה.** בפורטל פותחים את האתר ובוחרים **Manage deployment token**. שומרים על הטוקן כמו על סיסמה. אחר כך אחת משתי דרכים:
-   - **מ־GitHub:** מוסיפים את הטוקן כסוד בשם `AZURE_STATIC_WEB_APPS_API_TOKEN`, ומגדירים משתנה בשם `PUBLISH_SITE` עם הערך `true`. כל דחיפה ל־`main` נבדקת ואז מתפרסמת.
+2. **יוצרים את המשאבים.** פותחים את **[הטופס המוכן בפורטל של Azure](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fsirpadk%2Fourfamily-azure%2Fmain%2Finfra%2Fazure.json)**. הוא טוען את הקובץ [`infra/azure.json`](../infra/azure.json) מהפרויקט הזה. בוחרים קבוצת משאבים חדשה וממלאים את שם האתר, המייל שלכם והגיבוב. **Data Region** הוא המקום שבו המידע נשמר. את שאר השדות משאירים כמו שהם. הכתובת מופיעה תחת **Outputs**.
+3. **מפרסמים את התוכנה.** בפורטל פותחים את האתר ובוחרים **Manage deployment token** (במסך צר הוא נמצא תחת **⋯**). שומרים על הטוקן כמו על סיסמה. אחר כך אחת משתי דרכים:
+   - **מ־GitHub:** מוסיפים את הטוקן כסוד בשם `AZURE_STATIC_WEB_APPS_API_TOKEN`, ומגדירים משתנה בשם `PUBLISH_SITE` עם הערך `true`. אחר כך פותחים את **Actions**, מאשרים הפעלה אם GitHub מבקש, ובוחרים **Publish** ואז **Run workflow**. מכאן כל דחיפה ל־`main` נבדקת ומתפרסמת.
    - **מהמחשב:** שמים את הטוקן במשתנה הסביבה `SWA_CLI_DEPLOYMENT_TOKEN`, ומריצים `npm run build:online` ואחר כך `npm run online:publish`.
 4. **מחברים את המחשב לאתר:** `npm run owner live site https://YOUR-ADDRESS`
 5. **נכנסים.** הפקודה `npm run owner live start` מציגה קוד חד־פעמי. באתר בוחרים **קיבלתי קוד במייל** וקובעים סיסמה.

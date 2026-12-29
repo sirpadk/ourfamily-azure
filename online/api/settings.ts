@@ -17,7 +17,7 @@ export type Settings = {
 export function readSettings(env: NodeJS.ProcessEnv): Settings {
   const bad = (name: string, rule: string): never => {
     // Name the setting only. Its value may be a secret.
-    throw Error("Setting " + name + " " + rule);
+    throw Object.assign(Error("Setting " + name + " " + rule), { setting: name });
   };
   const local = /^http:\/\/localhost:\d+$/;
   const origin = env.SITE_ORIGIN || "";

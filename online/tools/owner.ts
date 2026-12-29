@@ -120,7 +120,12 @@ export async function run(
     if (res.ok) return res;
     const data: any = await res.json().catch(() => ({}));
     throw Object.assign(
-      Error("Failed: " + (reasons[data.error] || "the site answered " + res.status + ".")),
+      Error(
+        "Failed: " +
+          (data.error === "setup" && /^[A-Z_]+$/.test(data.setting || "")
+            ? "the app setting " + data.setting + " of the site is missing or wrong."
+            : reasons[data.error] || "the site answered " + res.status + "."),
+      ),
       { code: data.error, status: res.status },
     );
   };

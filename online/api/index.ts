@@ -27,7 +27,8 @@ export async function handler(req: HttpRequest): Promise<HttpResponseInit> {
     console.error((e as Error).message);
     return {
       status: 503,
-      jsonBody: { error: "setup" },
+      // The name of the setting helps the owner. Its value is never shown.
+      jsonBody: { error: "setup", setting: (e as { setting?: string }).setting },
       headers: { "Cache-Control": "no-store" },
     };
   }
