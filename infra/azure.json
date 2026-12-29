@@ -1,0 +1,126 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "A private family site: one free Static Web App and one storage account."
+  },
+  "parameters": {
+    "siteName": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the Static Web App. Letters, digits and hyphens."
+      },
+      "minLength": 2,
+      "maxLength": 40
+    },
+    "region": {
+      "type": "string",
+      "metadata": {
+        "description": "Where the site and the family data are kept."
+      },
+      "defaultValue": "westeurope",
+      "allowedValues": [
+        "westeurope",
+        "eastus2",
+        "centralus",
+        "westus2",
+        "eastasia"
+      ]
+    },
+    "ownerEmail": {
+      "type": "string",
+      "metadata": {
+        "description": "Email address of the site owner, or several with commas between."
+      }
+    },
+    "ownerKeyHash": {
+      "type": "string",
+      "metadata": {
+        "description": "The value after OWNER_KEY_HASH= from: npm run owner live key"
+      },
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "siteAddress": {
+      "type": "string",
+      "metadata": {
+        "description": "Your own domain, like https://family.example.org. Leave empty for the address that Azure gives."
+      },
+      "defaultValue": ""
+    },
+    "language": {
+      "type": "string",
+      "metadata": {
+        "description": "Language of the mail text for new members."
+      },
+      "defaultValue": "en",
+      "allowedValues": [
+        "en",
+        "he"
+      ]
+    },
+    "codeSecret": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Leave as it is. A new random value for signing one-time codes. Deploying again cancels open codes."
+      },
+      "defaultValue": "[base64(concat(newGuid(), newGuid()))]"
+    }
+  },
+  "variables": {
+    "storageName": "[concat('family', uniqueString(resourceGroup().id, parameters('siteName')))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "name": "[variables('storageName')]",
+      "location": "[parameters('region')]",
+      "sku": {
+        "name": "Standard_LRS"
+      },
+      "kind": "StorageV2",
+      "properties": {
+        "accessTier": "Hot",
+        "allowBlobPublicAccess": false,
+        "allowSharedKeyAccess": true,
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true
+      }
+    },
+    {
+      "type": "Microsoft.Web/staticSites",
+      "apiVersion": "2023-12-01",
+      "name": "[parameters('siteName')]",
+      "location": "[parameters('region')]",
+      "sku": {
+        "name": "Free",
+        "tier": "Free"
+      },
+      "properties": {}
+    },
+    {
+      "type": "Microsoft.Web/staticSites/config",
+      "apiVersion": "2023-12-01",
+      "name": "[concat(parameters('siteName'), '/appsettings')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Web/staticSites', parameters('siteName'))]",
+        "[resourceId('Microsoft.Storage/storageAccounts', variables('storageName'))]"
+      ],
+      "properties": {
+        "SITE_ORIGIN": "[if(empty(parameters('siteAddress')), concat('https://', reference(resourceId('Microsoft.Web/staticSites', parameters('siteName')), '2023-12-01').defaultHostname), parameters('siteAddress'))]",
+        "SITE_LANGUAGE": "[parameters('language')]",
+        "OWNER_EMAIL": "[parameters('ownerEmail')]",
+        "OWNER_KEY_HASH": "[parameters('ownerKeyHash')]",
+        "CODE_SECRET": "[parameters('codeSecret')]",
+        "STORAGE_CONNECTION": "[concat('DefaultEndpointsProtocol=https;AccountName=', variables('storageName'), ';AccountKey=', listKeys(resourceId('Microsoft.Storage/storageAccounts', variables('storageName')), '2023-05-01').keys[0].value, ';EndpointSuffix=', environment().suffixes.storage)]"
+      }
+    }
+  ],
+  "outputs": {
+    "address": {
+      "type": "string",
+      "value": "[concat('https://', reference(resourceId('Microsoft.Web/staticSites', parameters('siteName')), '2023-12-01').defaultHostname)]"
+    }
+  }
+}

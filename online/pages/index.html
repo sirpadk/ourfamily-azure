@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#ffe9c1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>כניסה</title>
+    <link rel="icon" href="/family/swallow.svg" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="module" src="/login.js"></script>
+  </head>
+  <body class="front">
+    <header>
+      <img src="/family/swallow.svg" alt="" width="34" height="34" />
+      <button type="button" id="language"></button>
+    </header>
+    <main class="paper">
+      <form id="login" hidden>
+        <h1 data-t="login"></h1>
+        <label><span data-t="email"></span><input name="email" type="email" dir="ltr" autocomplete="username" maxlength="254" required /></label>
+        <label><span data-t="password"></span><input name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="200" required /></label>
+        <label class="check"><input name="remember" type="checkbox" /><span data-t="remember"></span></label>
+        <button class="solid" data-t="enter"></button>
+        <p role="alert" hidden></p>
+        <nav><a href="#request" data-t="toRequest"></a><a href="#forgot" data-t="toForgot"></a><a href="#code" data-t="toCode"></a><a href="/privacy/" data-t="privacy"></a></nav>
+      </form>
+      <form id="request" hidden>
+        <h1 data-t="request"></h1>
+        <p data-t="requestHelp"></p>
+        <label><span data-t="name"></span><input name="name" dir="auto" autocomplete="name" minlength="2" maxlength="80" required /></label>
+        <label><span data-t="about"></span><textarea name="about" dir="auto" rows="3" maxlength="300" aria-describedby="aboutHelp"></textarea><small id="aboutHelp" data-t="aboutHelp"></small></label>
+        <label><span data-t="email"></span><input name="email" type="email" dir="ltr" autocomplete="email" maxlength="254" required /></label>
+        <button class="solid" data-t="sendRequest"></button>
+        <p role="alert" hidden></p>
+        <nav><a href="#" data-t="toLogin"></a><a href="/privacy/" data-t="privacy"></a></nav>
+      </form>
+      <form id="forgot" hidden>
+        <h1 data-t="forgot"></h1>
+        <p data-t="forgotHelp"></p>
+        <label><span data-t="email"></span><input name="email" type="email" dir="ltr" autocomplete="username" maxlength="254" required /></label>
+        <button class="solid" data-t="askCode"></button>
+        <p role="alert" hidden></p>
+        <nav><a href="#" data-t="toLogin"></a></nav>
+      </form>
+      <form id="code" hidden>
+        <h1 data-t="code"></h1>
+        <p data-t="codeHelp"></p>
+        <label><span data-t="email"></span><input name="email" type="email" dir="ltr" autocomplete="username" maxlength="254" required /></label>
+        <label><span data-t="oneTime"></span><input name="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required /></label>
+        <label><span data-t="newPassword"></span><input name="password" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="200" required /></label>
+        <label><span data-t="again"></span><input name="again" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="200" required /></label>
+        <button class="solid" data-t="savePassword"></button>
+        <p role="alert" hidden></p>
+        <nav><a href="#forgot" data-t="newCode"></a><a href="#" data-t="toLogin"></a></nav>
+      </form>
+      <section id="done" role="status" hidden>
+        <h1></h1>
+        <p></p>
+        <nav><a href="#" data-t="toLogin"></a></nav>
+      </section>
+      <noscript>JavaScript is required.</noscript>
+    </main>
+  </body>
+</html>

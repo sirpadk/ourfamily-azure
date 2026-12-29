@@ -1,0 +1,18 @@
+services:
+  family:
+    build: .
+    user: "${FAMILY_UID:-1000}:${FAMILY_GID:-1000}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8820:8820"
+    environment:
+      FAMILY_PASSWORD: "${FAMILY_PASSWORD:?Set a long unique passphrase}"
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-}"
+      FAMILY_CHAT: "${FAMILY_CHAT:-0}"
+      FAMILY_WEB: "${FAMILY_WEB:-0}"
+      FAMILY_CHAT_LIMIT: "${FAMILY_CHAT_LIMIT:-30}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-}"
+      OPENAI_API_KEY: "${FAMILY_OPENAI_KEY:-}"
+    volumes:
+      - ./edition:/archive:ro
+      - ./edition/.inbox:/archive/.inbox:rw

@@ -1,0 +1,332 @@
+.chronicle .pageTitle {
+  padding-block: clamp(20px, 4vh, 52px) 15px;
+}
+.timeBrush {
+  --pine: #356952;
+  --wash: color-mix(in srgb, var(--pine) 7%, var(--paper));
+  flex: none;
+  margin-inline: max(24px, calc(50% - 480px));
+  z-index: 2;
+  background: var(--paper);
+  padding-block: 6px 12px;
+  border-top: 1px solid var(--thin);
+  font-variant-numeric: tabular-nums;
+}
+.timeSummary,
+.periodText,
+.dateTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.timeSummary {
+  justify-content: space-between;
+  min-height: 38px;
+  gap: 2px 14px;
+}
+.periodText strong {
+  font: 500 1.28rem/1.3 var(--sans);
+  letter-spacing: -0.03em;
+}
+.periodText span,
+.dateTools button {
+  font-size: 0.89rem;
+  color: var(--faded);
+}
+.dateTools {
+  gap: 6px;
+}
+.dateTools button {
+  min-height: 32px;
+  padding-inline: 8px;
+  gap: 6px;
+}
+.dateTools bdi {
+  font-size: 0.8rem;
+}
+.dateTools button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--pine);
+}
+.dateTools .lucide {
+  width: 14px;
+}
+.timeScale {
+  padding: 0 23px;
+  margin-top: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.timeTrack {
+  position: relative;
+  height: 78px;
+  touch-action: none;
+  cursor: crosshair;
+  border-bottom: 1px solid #aebaae;
+}
+.timeWindow {
+  position: absolute;
+  inset-block: 0;
+  background: var(--wash);
+}
+.timeTrack[data-focused="true"] .timeWindow {
+  cursor: grab;
+  background: color-mix(in srgb, var(--pine) 10%, var(--paper));
+}
+.timeTrack[data-focused="true"] .timeWindow:active {
+  cursor: grabbing;
+}
+.timeBin {
+  position: absolute;
+  bottom: 0;
+  top: 9px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.timeBin i {
+  display: block;
+  width: min(64%, 14px);
+  border-radius: 3px 3px 0 0;
+  background: #c8cec8;
+}
+.timeBin[data-active="true"] i {
+  background: #56816a;
+}
+.timeBin[data-active="true"][data-empty="true"] i {
+  background: #acc2b4;
+}
+.timeBin[data-over="true"] i {
+  background: var(--ink);
+}
+.timeTrack [data-end] {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 22px;
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  z-index: 1;
+  outline-offset: 2px;
+}
+.timeTrack [data-end="start"] {
+  transform: translateX(-86%);
+}
+.timeTrack [data-end="end"] {
+  transform: translateX(-14%);
+}
+.timeTrack [data-end] i {
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  width: 2px;
+  background: var(--pine);
+}
+.timeTrack [data-end="start"] i {
+  right: 2px;
+}
+.timeTrack [data-end="end"] i {
+  left: 2px;
+}
+.timeTrack [data-end] i:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 32px;
+  border-radius: 5px;
+  transform: translateY(-50%);
+  background: var(--pine);
+}
+.timeTrack [data-end="start"] i:before {
+  right: 0;
+}
+.timeTrack [data-end="end"] i:before {
+  left: 0;
+}
+.timeTrack [data-end] i:after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 6px);
+  width: 3px;
+  height: 12px;
+  border-inline: 1px solid #fffc;
+}
+.timeTrack [data-end="start"] i:after {
+  right: 4.5px;
+}
+.timeTrack [data-end="end"] i:after {
+  left: 4.5px;
+}
+.timeTrack [data-end]:is(:hover, :focus-visible) i:before {
+  background: var(--ink);
+}
+.timeTicks {
+  position: relative;
+  height: 26px;
+  color: var(--faded);
+  font: 400 0.8rem/1 var(--sans);
+  padding-top: 10px;
+}
+.timeTicks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.timeTicks span:first-child:not(:only-child) {
+  transform: translateX(-20%);
+}
+.timeTicks span:last-child:not(:only-child) {
+  transform: translateX(-80%);
+}
+.timeTicks span:before {
+  position: absolute;
+  content: "";
+  top: -10px;
+  left: 50%;
+  height: 5px;
+  border-inline-start: 1px solid #aebaae;
+}
+.timeTicks span:first-child:not(:only-child):before {
+  left: 20%;
+}
+.timeTicks span:last-child:not(:only-child):before {
+  left: 80%;
+}
+.periodTip {
+  position: absolute;
+  z-index: 3;
+  bottom: 70%;
+  transform: translateX(-50%);
+  border-radius: 7px;
+  background: var(--ink);
+  padding: 6px 10px;
+  color: var(--card);
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+.brushHelp {
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--faded);
+  margin-top: 2px;
+}
+.planet:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+.planet,
+.timeTrack {
+  overscroll-behavior: contain;
+}
+@media (max-width: 740px) {
+  .timeTrack {
+    height: 60px;
+  }
+  .timeScale {
+    margin-top: 5px;
+  }
+  .periodText strong {
+    font-size: 1.05rem;
+  }
+  .periodText {
+    gap: 6px;
+  }
+  .dateTools button,
+  .periodText span,
+  .brushHelp {
+    font-size: 0.8125rem;
+  }
+  .timeSummary {
+    min-height: 32px;
+  }
+  .dateTools button {
+    padding-inline: 4px;
+  }
+  .timeBrush {
+    padding-bottom: 8px;
+  }
+  .timeTicks {
+    font-size: 0.75rem;
+  }
+  .timeTrack [data-end] {
+    width: 26px;
+  }
+  .timeTrack [data-end] i:before {
+    height: 38px;
+  }
+}
+.timelineView {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.timelineView .chronicle {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 26px;
+}
+.timeSummary select {
+  margin: 0;
+  width: min(36%, 230px);
+  padding: 6px 10px;
+  height: 38px;
+  text-overflow: ellipsis;
+  font-size: 0.95rem;
+}
+.timeSummary .dateTools {
+  margin-inline-start: auto;
+}
+.timeSummary .dateTools:empty {
+  display: none;
+}
+.timeSummary .periodText {
+  flex: 1 1 auto;
+}
+@media (max-width: 740px) {
+  .timeBrush {
+    margin-inline: 18px;
+  }
+  .timeSummary select {
+    width: 43%;
+    font-size: 1rem;
+  }
+  .timeSummary .periodText {
+    flex: 1;
+    min-width: 8rem;
+  }
+  .timeSummary .dateTools {
+    margin: 0;
+  }
+  .timeSummary {
+    gap: 2px 8px;
+  }
+}
+@media (max-height: 530px) {
+  .timeBrush {
+    max-height: 38dvh;
+    overflow: auto;
+    padding-block: 3px;
+  }
+  .timeTrack {
+    height: 38px;
+  }
+  .brushHelp {
+    display: none;
+  }
+  .timeScale {
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 380px) {
+  .clearPeriod span {
+    display: none;
+  }
+  .dateTools .clearPeriod {
+    min-width: 32px;
+  }
+}

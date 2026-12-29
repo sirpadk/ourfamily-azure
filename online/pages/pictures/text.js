@@ -1,0 +1,126 @@
+import { locale } from "/text.js";
+const words = {
+  title: ["תמונות המשפחה", "Family pictures"],
+  add: ["הוספת תמונות", "Add pictures"],
+  addHelp: [
+    "JPG, PNG, WebP או HEIC של אייפון. התמונה מוקטנת לפני השליחה ונמחקים ממנה מיקום ופרטי מצלמה, לכן כדאי לשמור את הקובץ המקורי אצלכם.",
+    "JPG, PNG, WebP or iPhone HEIC. The picture is made smaller before it is sent, and its location and camera details are removed, so keep your original file.",
+  ],
+  waits: [
+    "עד שבעל האתר יאשר תמונה חדשה, רק הוא ואתם רואים אותה. אחר כך רואים אותה גם הקרובים של מי שמסומן בה.",
+    "Until the site owner approves a new picture, only the two of you see it. After that, close relatives of the people named on it see it too.",
+  ],
+  year: ["שנה, לא חובה", "Year, optional"],
+  yearHint: ["1930, או בערך 1930", "1930, or ca. 1930"],
+  text: ["תיאור, לא חובה", "Description, optional"],
+  send: ["העלאה", "Upload"],
+  sendAll: ["העלאת הכול", "Upload all"],
+  drop: ["הסרה מהרשימה", "Take off the list"],
+  again: ["לנסות שוב", "Try again"],
+  preparing: ["מכין את התמונה", "Preparing the picture"],
+  converting: ["ממיר תמונת אייפון. זה יכול לקחת כמה שניות", "Converting an iPhone picture. This can take a few seconds"],
+  sending: ["נשלח", "Sending"],
+  checking: ["נבדק ונשמר", "Checking and saving"],
+  sent: ["נשמר, ממתין לאישור", "Saved, waiting for approval"],
+  person: ["מי בתמונה", "Who is in the picture"],
+  everyone: ["כל התמונות", "All pictures"],
+  search: ["חיפוש לפי שם או שנת לידה", "Search by name or birth year"],
+  noMatch: ["אין אדם כזה בעץ.", "Nobody like this is in the tree."],
+  more: ["יש עוד. אפשר להקליד עוד מהשם.", "There are more. Type more of the name."],
+  empty: ["אין כאן עדיין תמונות.", "There are no pictures here yet."],
+  waiting: ["ממתין לאישור", "Waiting for approval"],
+  approved: ["מאושר", "Approved"],
+  rejected: ["לא אושר", "Not approved"],
+  by: ["הועלה על ידי ", "Added by "],
+  close: ["סגירה", "Close"],
+  picture: ["תמונה", "Picture"],
+  name: ["זיהוי האנשים", "Name the people"],
+  nameDone: ["סיום", "Done"],
+  nameHelp: [
+    "לוחצים על פנים בתמונה ובוחרים מי זה. אין מסגרת סביב הפנים? לוחצים עליהן בכל זאת.",
+    "Click a face and choose who it is. No frame around a face? Click it anyway.",
+  ],
+  finding: ["מחפש פנים במכשיר הזה. אפשר כבר ללחוץ על פנים ולסמן.", "Looking for faces on this device. You can already click a face to mark it."],
+  found: ["מספר הפנים שנמצאו: ", "Faces found: "],
+  noFaces: ["לא נמצאו פנים באופן אוטומטי. לוחצים על הפנים בתמונה כדי לסמן.", "No faces were found automatically. Click a face in the picture to mark it."],
+  noSearch: ["חיפוש הפנים לא הצליח. לוחצים על הפנים בתמונה כדי לסמן.", "The face search did not work. Click a face in the picture to mark it."],
+  middle: ["סימון באמצע התמונה", "Mark the middle of the picture"],
+  face: ["פנים בלי שם", "Face without a name"],
+  chooseName: ["מי זה?", "Who is this?"],
+  cancel: ["ביטול", "Cancel"],
+  untag: ["הסרת השם", "Remove the name"],
+  sureUntag: ["להסיר מהתמונה את השם ", "Remove this name from the picture: "],
+  gone: ["כבר לא בעץ", "No longer in the tree"],
+  names: ["בתמונה", "In the picture"],
+  nobody: ["עוד לא סומן אף אחד.", "Nobody has been named yet."],
+  edit: ["עריכת השנה והתיאור", "Edit year and description"],
+  save: ["שמירה", "Save"],
+  saved: ["נשמר", "Saved"],
+  savedLater: [
+    "נשלח לאישור. עד אז המשפחה רואה את הטקסט הקודם.",
+    "Sent for approval. Until then the family sees the earlier text.",
+  ],
+  nextText: ["טקסט חדש שממתין לאישור:", "New text waiting for approval:"],
+  noText: ["בלי שנה ובלי תיאור", "No year and no description"],
+  acceptText: ["אישור הטקסט", "Approve the text"],
+  declineText: ["דחיית הטקסט", "Reject the text"],
+  remove: ["מחיקת התמונה", "Delete the picture"],
+  sureDelete: [
+    "למחוק את התמונה? יימחקו גם השמות והתמונה הראשית שנבחרה ממנה. אי אפשר לבטל את המחיקה.",
+    "Delete the picture? Its names and any portrait made from it are deleted too. This cannot be undone.",
+  ],
+  approve: ["אישור", "Approve"],
+  reject: ["דחייה", "Reject"],
+  approveHelp: [
+    "אחרי האישור רואים את התמונה, הטקסט והשמות גם הקרובים של מי שמסומן בה.",
+    "Once approved, close relatives of the people named here see the picture, its text and the names.",
+  ],
+  approveNobody: [
+    "עוד לא סומן אף אחד. גם אחרי האישור רק מי שהעלה את התמונה ואתם תראו אותה, עד שיסומן מישהו.",
+    "Nobody is named yet. Even after approval, only the person who added it and you see it until somebody is named.",
+  ],
+  approvedNobody: [
+    "אף אחד לא מסומן, ולכן רק מי שהעלה את התמונה ובעל האתר רואים אותה.",
+    "Nobody is named, so only the person who added it and the site owner see this picture.",
+  ],
+  opens: [
+    "אחרי אישור התמונה, כל שם שמוסיפים פותח אותה מיד גם לקרובים של אותו אדם.",
+    "Once the picture is approved, every name you add opens it at once to that person's close relatives.",
+  ],
+  portraitSaved: ["התמונה הראשית נשמרה.", "The portrait was saved."],
+  portrait: ["תמונה ראשית", "Portrait"],
+  portraitHelp: [
+    "גוררים את התמונה ומקרבים עד שהפנים במרכז. כך היא תופיע בעץ ובכרטיס.",
+    "Drag the picture and zoom until the face is centred. This is how it appears in the tree and on the card.",
+  ],
+  zoom: ["קירוב", "Zoom"],
+  savePortrait: ["שמירה כתמונה ראשית", "Save as portrait"],
+  clearPortrait: ["ביטול התמונה הראשית", "Remove the portrait"],
+  "error-heic": [
+    "לא הצלחנו לקרוא את תמונת ה־HEIC הזאת. אפשר לשמור אותה כ־JPG ולנסות שוב.",
+    "This HEIC picture could not be read. Save it as JPG and try again.",
+  ],
+  "error-format": ["זה לא קובץ JPG, PNG, WebP או HEIC שאפשר לקרוא.", "This is not a readable JPG, PNG, WebP or HEIC file."],
+  "error-large": ["הקובץ גדול מדי.", "The file is too large."],
+  "error-pixels": ["מידות התמונה גדולות מדי.", "The picture has too many pixels."],
+  "error-full": ["האתר הגיע למספר התמונות המרבי. צריך לפנות לבעל האתר.", "The site holds the most pictures it can. Contact the site owner."],
+  "error-slow": ["היו יותר מדי פעולות בשעה האחרונה. אפשר להמשיך מאוחר יותר.", "Too many actions in the last hour. Continue later."],
+  "error-already": ["השם הזה כבר מסומן בתמונה.", "This name is already on the picture."],
+  "error-many": ["אי אפשר להוסיף עוד שמות לתמונה הזאת.", "No more names fit on this picture."],
+  "error-person": ["האדם הזה כבר לא בעץ.", "This person is no longer in the tree."],
+  "error-yours": ["רק מי שהעלה את התמונה ובעל האתר יכולים לעשות את זה.", "Only the person who added the picture and the site owner can do this."],
+  "error-missing": ["התמונה כבר לא כאן.", "The picture is no longer here."],
+  "error-changed": ["משהו השתנה בינתיים. צריך לבדוק שוב.", "Something changed in the meantime. Check again."],
+  "error-unapproved": ["התמונה לא מאושרת.", "The picture is not approved."],
+  "error-other": ["משהו השתבש ושום דבר לא נשמר. מה שהוקלד נשאר כאן.", "Something went wrong and nothing was saved. What you typed is still here."],
+};
+const at = () => (locale() === "he" ? 0 : 1);
+export const c = (key) => words[key][at()];
+export const say = (pair) => pair[at()];
+export const wrong = (key) => c(words["error-" + key] ? "error-" + key : "error-other");
+export const fill = (root = document) => {
+  for (const e of root.querySelectorAll("[data-c]")) e.textContent = c(e.dataset.c);
+};
+// Names and texts come from people. They are only ever set as text.
+export const el = (tag, text = "", more = {}) =>
+  Object.assign(document.createElement(tag), { textContent: text }, more);

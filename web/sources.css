@@ -1,0 +1,762 @@
+.explorer header {
+  background: var(--card);
+}
+.explorer {
+  background: var(--paper);
+  color: var(--ink);
+}
+.sourcesPage {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.collection,
+.skeletonSources,
+.skeletonTimeline {
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(28px, 4vw, 64px) clamp(20px, 5vw, 84px) 72px;
+}
+.shelfTitle,
+.subbar,
+.shelfBar,
+.sortBy,
+.catalogSearch,
+.scope,
+.layoutSwitch {
+  display: flex;
+  align-items: center;
+}
+.shelfTitle,
+.subbar {
+  justify-content: space-between;
+}
+.shelfTitle {
+  margin-bottom: 20px;
+}
+.shelfTitle h1 {
+  font-size: clamp(2.65rem, 4.5vw, 4.5rem);
+  letter-spacing: -0.055em;
+}
+.layoutSwitch {
+  border: 1px solid var(--thin);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.layoutSwitch button {
+  border-radius: 6px;
+  min-width: 40px;
+}
+.layoutSwitch svg.lucide {
+  width: 18px;
+  height: 18px;
+}
+.layoutSwitch [aria-pressed="true"],
+.layoutSwitch [aria-pressed="true"]:enabled:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.shelfBar {
+  gap: 12px;
+  display: grid;
+  grid-template-columns:
+    minmax(240px, 1fr) minmax(140px, 18%) minmax(140px, 17%)
+    184px;
+}
+.shelfBar select,
+.catalogSearch {
+  border-radius: 6px;
+  border: 1px solid #143c352e;
+  background: var(--card);
+  height: 44px;
+  font-size: 0.96rem;
+  margin: 0;
+}
+.shelfBar select {
+  padding: 0 28px 0 13px;
+  appearance: none;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6L8 10L12 6' fill='none' stroke='%233c5951' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  text-overflow: ellipsis;
+}
+.catalogSearch {
+  padding: 0 15px;
+  gap: 10px;
+}
+.catalogSearch input {
+  font-weight: 400;
+  outline: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  height: 100%;
+}
+.catalogSearch:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+.sortBy {
+  position: relative;
+}
+.sortBy svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  pointer-events: none;
+}
+.sortBy select {
+  padding-inline-start: 38px;
+}
+.subbar {
+  margin: 14px 0 24px;
+  border-bottom: 1px solid var(--thin);
+  flex-wrap: wrap;
+}
+.subbar > button {
+  font-size: 0.88rem;
+}
+.scope {
+  gap: 24px;
+}
+.scope button {
+  gap: 6px;
+  color: var(--faded);
+  border-radius: 0;
+  min-height: 52px;
+  padding: 0 2px;
+}
+.scope span {
+  font-size: 0.81rem;
+  color: var(--faded);
+  font-weight: 400;
+}
+.scope button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+  font-weight: 600;
+}
+.catalogCount {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(100%);
+}
+.exhibits.grid,
+.skeletonSources div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+.exhibit {
+  padding: 0;
+  text-align: start;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  justify-content: start;
+  gap: 12px;
+  width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+}
+.grid .exhibit:enabled:hover {
+  background: none;
+}
+.mount {
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1.4;
+  border-radius: 6px;
+  padding: 7%;
+  overflow: hidden;
+  color: var(--faded);
+  font-size: 0.85rem;
+}
+.mount img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px #271c1329);
+}
+.exhibit:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.mount svg.lucide {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.3;
+}
+.mount.manuscript {
+  background: color-mix(in srgb, var(--foil) 12%, var(--card));
+  color: var(--foil);
+}
+.exhibitInfo {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+.exhibitInfo strong,
+.exhibitInfo small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.exhibitInfo strong {
+  font: 500 clamp(1.19rem, 1.6vw, 1.51rem)/1.18 var(--serif);
+  letter-spacing: -0.025em;
+}
+.exhibitInfo strong:dir(rtl) {
+  letter-spacing: 0;
+}
+.exhibitInfo small {
+  font-weight: 400;
+  -webkit-line-clamp: 1;
+  font-size: 0.91rem;
+}
+.catalogLine {
+  color: var(--foil);
+  font-size: 0.81rem;
+  font-weight: 550;
+}
+.grid .exhibit > svg {
+  display: none;
+}
+.list .exhibit {
+  flex-direction: row;
+  align-items: center;
+  border-radius: 0;
+  border-bottom: 1px solid var(--thin);
+  gap: 22px;
+  padding: 14px 0;
+}
+.list .mount {
+  flex: 0 0 110px;
+  padding: 7px;
+}
+.list .mount span {
+  display: none;
+}
+.list .exhibitInfo {
+  grid-template-columns: minmax(0, 1fr) 25% 20%;
+  align-items: center;
+  gap: 16px;
+}
+.list .exhibitInfo strong {
+  grid-row: 1;
+  grid-column: 1;
+}
+.list .catalogLine {
+  grid-column: 3;
+  grid-row: 1;
+}
+.emptyShelf {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  text-align: center;
+  padding: 9vh 12px;
+}
+.emptyShelf svg.lucide {
+  width: 40px;
+  height: 40px;
+}
+.moreRecords {
+  margin: 38px auto;
+}
+.citationData {
+  margin: 0;
+}
+.citationData:empty {
+  display: none;
+}
+.citationData div {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  padding: 11px 0;
+  border-block-end: 1px solid var(--thin);
+}
+.citationData dt {
+  color: var(--faded);
+}
+.citationData dd {
+  margin: 0;
+}
+.story video,
+.story audio {
+  max-width: 100%;
+}
+.failedScan {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  min-height: 74px;
+  color: var(--faded);
+}
+.imageBox .loadingScan {
+  height: 42vh;
+}
+.loadingPage {
+  height: 100%;
+  overflow: hidden;
+}
+#root > .loadingPage {
+  height: 100dvh;
+}
+.loadHead {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 4%;
+  border-bottom: 1px solid var(--thin);
+}
+.loadHead i {
+  width: 16%;
+  height: 28px;
+}
+.loadHead i:nth-child(2) {
+  width: 28%;
+}
+.pulse {
+  display: block;
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  border-radius: 7px;
+}
+@media (max-width: 1160px) {
+  .exhibits.grid,
+  .skeletonSources div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .topActions span {
+    display: none;
+  }
+}
+@media (max-width: 840px) {
+  .shelfBar {
+    grid-template-columns: 1fr 1fr minmax(170px, 1fr);
+    gap: 8px;
+  }
+  .catalogSearch {
+    grid-column: 1/-1;
+  }
+  .exhibits.grid,
+  .skeletonSources div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 16px;
+  }
+  .explorer nav button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 740px) {
+  .explorer nav {
+    gap: 0;
+  }
+  .explorer nav button {
+    font-size: 0.94rem;
+    padding: 0 3px;
+  }
+  .collection {
+    padding: 24px 16px 48px;
+  }
+  .shelfTitle {
+    margin-bottom: 18px;
+  }
+  .shelfTitle h1 {
+    font-size: 2.52rem;
+  }
+  .layoutSwitch button {
+    min-height: 34px;
+    min-width: 36px;
+  }
+  .shelfBar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shelfBar select,
+  .catalogSearch {
+    height: 42px;
+    font-size: 0.91rem;
+  }
+  .catalogSearch input {
+    font-size: 16px;
+  }
+  .sortBy {
+    grid-column: 1/-1;
+  }
+  .sortBy select {
+    padding-inline-start: 36px;
+  }
+  .subbar {
+    margin: 5px 0 16px;
+  }
+  .scope {
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+  .scope button {
+    font-size: 0.9rem;
+    min-height: 46px;
+    gap: 4px;
+  }
+  .scope span {
+    font-size: 0.76rem;
+  }
+  .exhibits.grid {
+    gap: 24px 12px;
+  }
+  .exhibit {
+    gap: 10px;
+  }
+  .mount {
+    aspect-ratio: 1.26;
+  }
+  .exhibitInfo strong {
+    font-size: 1.16rem;
+  }
+  .exhibitInfo small,
+  .catalogLine {
+    font-size: 0.8rem;
+  }
+  .list .exhibit {
+    gap: 12px;
+  }
+  .list .mount {
+    flex-basis: 78px;
+    padding: 4px;
+  }
+  .list .exhibitInfo {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .list .mount svg.lucide {
+    height: 22px;
+  }
+  .loadHead {
+    height: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .mount img {
+    animation: none;
+    transition: none;
+  }
+}
+.scope button[aria-pressed="true"] {
+  background: transparent;
+}
+.pdfPlaceholder {
+  height: 42vh;
+}
+.pdfTools {
+  justify-content: center;
+  gap: 4px;
+}
+.pdfTools span {
+  font-variant-numeric: tabular-nums;
+  min-width: 60px;
+  text-align: center;
+}
+.filterToggle {
+  display: none;
+}
+.catalogCount.activeCount {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  font-size: 14px;
+  color: var(--faded);
+  margin: 0 0 16px;
+}
+[dir="rtl"] .shelfBar select {
+  background-position: left 10px center;
+  padding-inline: 12px 28px;
+}
+[dir="rtl"] .sortBy select {
+  padding-inline-start: 40px;
+}
+[dir="rtl"] .exhibitInfo strong {
+  letter-spacing: 0;
+}
+.exhibitInfo strong {
+  font-size: 1.4rem;
+}
+.collection,
+.skeletonSources {
+  padding-block-start: 40px;
+}
+.shelfTitle h1 {
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+}
+.subbar {
+  margin: 8px 0 24px;
+}
+.catalogLine {
+  font-size: 13px;
+}
+.shelfBar select,
+.catalogSearch,
+.layoutSwitch {
+  border-radius: 6px;
+}
+.shelfBar select {
+  font-size: 14px;
+}
+.layoutSwitch button {
+  border-radius: 4px;
+}
+.shelfBar .catalogSearch input {
+  font-size: 16px;
+}
+.exhibits.grid .mount {
+  padding: 5%;
+  border-radius: 3px;
+}
+.exhibitInfo small {
+  font-size: 14px;
+}
+.skeletonSources > i {
+  margin-bottom: 24px;
+}
+.skeletonSources aside i {
+  height: 44px;
+}
+.skeletonSources div i {
+  aspect-ratio: 1.4;
+}
+.skeletonSources div b {
+  height: 14px;
+  width: 60%;
+  margin-top: 12px;
+}
+.skeletonSources div b:last-child {
+  height: 22px;
+  width: 80%;
+  margin-top: 8px;
+}
+.loadingPage {
+  display: flex;
+  flex-direction: column;
+}
+.loadHead {
+  flex: none;
+}
+.skeleton {
+  flex: 1;
+  min-height: 0;
+}
+.skeletonSources,
+.skeletonTimeline {
+  width: 100%;
+}
+.skeletonTree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 32px 0 64px;
+  gap: 0;
+}
+.skeletonTree div {
+  width: 100%;
+  gap: 4%;
+}
+.skeletonTree i {
+  aspect-ratio: 3.25;
+  width: min(20%, 168px);
+}
+.skeletonGlobe {
+  display: grid;
+  place-content: stretch;
+  gap: 0;
+  grid-template-columns: 1fr clamp(280px, 25vw, 420px);
+}
+.loadSphere {
+  display: grid;
+  place-items: center;
+}
+.skeletonGlobe .loadSphere i {
+  width: min(88%, 74vh);
+}
+.skeletonGlobe aside {
+  padding: 32px 24px;
+  border-inline-start: 1px solid var(--thin);
+}
+.skeletonGlobe aside i {
+  height: 44px;
+  margin-bottom: 28px;
+}
+.skeletonTimeline {
+  max-width: 1008px;
+  padding: 48px 24px;
+}
+.skeletonTimeline section {
+  display: flex;
+  gap: 48px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--thin);
+}
+.skeletonTimeline section i {
+  height: 24px;
+  width: 116px;
+  margin: 0;
+}
+.skeletonTimeline aside {
+  flex: 1;
+}
+.skeletonTimeline b {
+  width: 35%;
+  height: 16px;
+}
+.skeletonTimeline b + b {
+  height: 28px;
+  margin: 12px 0;
+  width: 48%;
+}
+.skeletonTimeline b:last-child {
+  height: 16px;
+  width: 82%;
+}
+.skeleton .loadTabs {
+  width: min(296px, 80%);
+  height: 24px;
+  margin: 20px 0 36px;
+}
+@media (max-width: 840px) {
+  .skeletonSources aside i:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 740px) {
+  .collection,
+  .skeletonSources,
+  .skeletonTimeline {
+    padding: 20px 16px 48px;
+  }
+  .shelfTitle {
+    margin-bottom: 16px;
+  }
+  .shelfTitle h1 {
+    font-size: 2.35rem;
+  }
+  .shelfBar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .shelfBar[data-open="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+  .shelfBar .catalogSearch {
+    grid-column: auto;
+    padding-inline: 12px;
+  }
+  .shelfBar[data-open="true"] .catalogSearch {
+    grid-column: 1/3;
+  }
+  .shelfBar[data-open="true"] .sortBy {
+    grid-column: 1/-1;
+  }
+  .shelfBar[data-open="true"] select:nth-child(4) {
+    grid-column: 2/-1;
+  }
+  .shelfBar[data-open="false"] > :is(select, .sortBy) {
+    display: none;
+  }
+  .filterToggle {
+    display: flex;
+    border: 1px solid var(--thin);
+    border-radius: 6px;
+    min-height: 42px;
+    padding-inline: 12px;
+  }
+  .filterToggle[aria-expanded="true"] {
+    background: var(--muted);
+  }
+  .subbar {
+    margin: 4px 0 16px;
+  }
+  .scope {
+    width: auto;
+    gap: 20px;
+  }
+  .scope button {
+    font-size: 15px;
+  }
+  .scope span {
+    font-size: 13px;
+  }
+  .subbar > button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 0;
+  }
+  .exhibitInfo strong {
+    font-size: 1.16rem;
+  }
+  .skeletonSources > i {
+    height: 40px;
+    margin-bottom: 16px;
+  }
+  .skeletonSources div i {
+    aspect-ratio: 1.26;
+  }
+  .skeletonSources aside.shelfBar {
+    grid-template-columns: 1fr 88px;
+  }
+  .skeletonSources aside i:first-child {
+    grid-column: auto;
+  }
+  .skeletonSources aside i:nth-child(n + 3) {
+    display: none;
+  }
+  .skeleton .loadTabs {
+    margin: 16px 0 24px;
+    height: 20px;
+    width: 45%;
+  }
+  .skeletonGlobe {
+    grid-template-columns: 100%;
+    grid-template-rows: 54% 46%;
+  }
+  .skeletonGlobe .loadSphere i {
+    width: min(90vw, 40svh);
+  }
+  .skeletonGlobe aside {
+    border: 0;
+    border-top: 1px solid var(--thin);
+    padding: 16px;
+  }
+  .skeletonTree div:not(:first-child) i {
+    width: 34%;
+  }
+  .skeletonTree i {
+    aspect-ratio: 1.6;
+  }
+  .skeletonTimeline section {
+    flex-direction: column;
+    gap: 16px;
+    padding-block: 24px;
+  }
+  .loadingPage:has(.loadHead) {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}

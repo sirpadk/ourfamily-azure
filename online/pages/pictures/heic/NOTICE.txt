@@ -1,0 +1,7 @@
+libheif.js reads HEIC pictures in the browser. It is libheif 1.23.7 with libde265 1.0.16, compiled to
+JavaScript, and is used here unchanged under the GNU Lesser General Public License, version 3 or later.
+See LICENSE.txt and GPL-3.txt. It is a file of its own and may be replaced by another build.
+
+Taken from the project hoppergee/heic-to on GitHub, commit 78345a3fcdb4a1d70d513fce2646aeff0127f7ba,
+file src/lib/libheif-without-unsafe-eval.js.
+Source code: the projects strukturag/libheif and strukturag/libde265 on GitHub.
