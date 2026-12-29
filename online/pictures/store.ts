@@ -150,11 +150,12 @@ export function openPictures(storage: string) {
     total: async () => (await count()).data.count,
 
     // Saves a new picture. "full" when the site holds the most pictures it may hold, "exists" when
-    // the same upload was already saved and only its answer got lost.
-    async add(p: Picture, file: Buffer, thumb: Buffer, max: number) {
+    // the same upload was already saved and only its answer got lost, "quota" when this account has
+    // reached its own share.
+    async add(p: Picture, file: Buffer, thumb: Buffer, max: number, each = Infinity) {
       await open();
       const [f, t] = files(p);
-      type Result = "ok" | "full" | "exists";
+      type Result = "ok" | "full" | "quota" | "exists";
       let result: Result | undefined;
       try {
         await upload(f, file, "image/jpeg");
@@ -163,6 +164,9 @@ export function openPictures(storage: string) {
           if (await get("a~" + p.id)) return { actions: [], answer: "exists" };
           const c = await count();
           if (c.data.count >= max) return { actions: [], answer: "full" };
+          // Read after the count, whose condition fails when another upload was faster.
+          if (each < Infinity && (await store.all()).filter((x) => x.account === p.account).length >= each)
+            return { actions: [], answer: "quota" };
           return {
             actions: [
               put("c", { count: c.data.count + 1 }, c.etag),

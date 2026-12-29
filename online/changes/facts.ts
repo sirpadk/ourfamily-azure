@@ -211,8 +211,11 @@ export function addMemory(g: Graph, m: Memory) {
     id: m.id, kind: "memory", people: [m.person], text: m.value, by: m.by, date: day(m.at), status: "reported",
   });
 }
-// Takes one detail out, for everybody but the owner.
-export function conceal(g: Graph, id: string, field: Field) {
+// Takes one detail out, for everybody but the owner. `told` are all changes of this detail: the source of
+// each one repeats the value and the one before it, also after it was copied into the archive.
+export function conceal(g: Graph, id: string, field: Field, told: string[] = []) {
+  const gone = new Set(told.map(sourceId));
+  g.sources = g.sources.filter((s) => !gone.has(s.id));
   const kind = kindOf[field];
   if (kind) {
     // A sentence about the birth could still tell the hidden place or date.

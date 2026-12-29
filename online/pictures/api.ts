@@ -257,8 +257,8 @@ export function pictures(options: { storage: string; store?: Pictures }) {
             height: checked.height,
             tags: [],
           };
-          const saved = await store.add(p, checked.bytes, preview, limits.total);
-          if (saved === "full") return c.json({ error: "full" }, 409);
+          const saved = await store.add(p, checked.bytes, preview, limits.total, s.owner ? Infinity : limits.each);
+          if (saved === "full" || saved === "quota") return c.json({ error: saved }, 409);
           const kept = saved === "exists" ? await store.picture(p.id) : p;
           return sees(v, s, kept) ? one(c, kept, s, v) : missing(c);
         },

@@ -112,6 +112,7 @@ const words = {
   "error-missing": ["התמונה כבר לא כאן.", "The picture is no longer here."],
   "error-changed": ["משהו השתנה בינתיים. צריך לבדוק שוב.", "Something changed in the meantime. Check again."],
   "error-unapproved": ["התמונה לא מאושרת.", "The picture is not approved."],
+  "error-quota": ["הגעת למספר התמונות המרבי לאדם אחד. אפשר לפנות לבעל האתר.", "You have reached the most pictures for one person. Contact the site owner."],
   "error-other": ["משהו השתבש ושום דבר לא נשמר. מה שהוקלד נשאר כאן.", "Something went wrong and nothing was saved. What you typed is still here."],
 };
 const at = () => (locale() === "he" ? 0 : 1);

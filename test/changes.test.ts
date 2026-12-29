@@ -12,7 +12,7 @@ import { closeTo } from "../online/api/levels.ts";
 import { createApi } from "../online/api/app.ts";
 import { sha256 } from "../online/api/crypto.ts";
 import { openStore, personId } from "../online/api/store.ts";
-import { changes } from "../online/changes/api.ts";
+import { changes, limits } from "../online/changes/api.ts";
 import { newPersonId, read, write } from "../online/changes/facts.ts";
 import { copyChanges } from "../online/tools/changes.ts";
 import { fiction } from "../online/tools/fiction.ts";
@@ -311,6 +311,41 @@ test("a hidden detail is gone for everybody but the owner", async () => {
   assert.ok(!(await s.call("dan", "changes/person/lea")).json.fields.some((f: any) => f.field === "born"));
   assert.equal(await s.set("dan", "lea", "born", "1983"), "person");
   assert.doesNotMatch(JSON.stringify((await s.call("dan", "changes")).json), /1984/);
+});
+test("a hidden detail is not told by the source of an earlier change either", async () => {
+  const s = await site();
+  // Kim has no birth event, so the source stands on the person.
+  await s.set("kim", "kim", "born", "5.6.2010");
+  await s.set("kim", "kim", "born", "7.6.2011");
+  await s.set("kim", "kim", "aliases", "Kimmy");
+  await s.set("kim", "kim", "summary", "First words");
+  await s.set("kim", "kim", "summary", "Second words");
+  const all = /[56]\.6\.201|7\.6\.2011|Kimmy|First words|Second words/;
+  const graph = async (who: string) => JSON.stringify((await s.call(who, "tree")).json.graph);
+  assert.match(await graph("dan"), all);
+  for (const field of ["born", "aliases", "summary"]) {
+    await s.send("kim", { kind: "hide", person: "kim", field });
+    await s.decide(await s.last(), "accepted");
+  }
+  for (const who of ["dan", "lea", "kim", "noa"]) assert.doesNotMatch(await graph(who), all, who);
+  assert.match(await graph("owner"), /7\.6\.2011/);
+});
+test("one relative cannot fill the list for everybody", async () => {
+  const s = await site(),
+    { each } = limits;
+  try {
+    limits.each = 2;
+    for (const value of ["one", "two"]) {
+      await s.send("lea", { kind: "other", value });
+      const c = await s.last();
+      assert.equal((await s.call("lea", "changes/withdraw", { id: c.id, rev: c.rev })).status, 200);
+    }
+    assert.equal((await s.send("lea", { kind: "other", value: "three" })).json.error, "quota");
+    assert.equal((await s.send("dan", { kind: "other", value: "mine" })).json.state, "waiting");
+    for (const value of ["a", "b", "c"]) assert.equal((await s.send("owner", { kind: "other", value })).json.state, "waiting");
+  } finally {
+    limits.each = each;
+  }
 });
 test("nonsense is refused", async () => {
   const s = await site();
