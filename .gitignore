@@ -35,6 +35,7 @@
 !/Dockerfile
 !/.dockerignore
 !/CONTRIBUTING.md
+!/SECURITY.md
 node_modules/
 dist/
 .private/

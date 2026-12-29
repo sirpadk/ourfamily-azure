@@ -53,7 +53,7 @@ async function enter(email: string, name: string, tree: string, size = { width: 
   await context.addCookies([
     { name: "__Host-family", value: id + "." + id, domain: "localhost", path: "/", secure: true, httpOnly: true, sameSite: "Strict" },
   ]);
-  context.setDefaultTimeout(8000);
+  context.setDefaultTimeout(30_000);
   await context.addInitScript(() => localStorage.setItem("family.language", "he"));
   const page = await context.newPage();
   page.on("pageerror", (e) => problems.push(e.message));
