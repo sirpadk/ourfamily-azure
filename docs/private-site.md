@@ -38,7 +38,7 @@ Azure needs a payment method. Look at the current prices and set a budget alert 
 
 **Your own domain.** Add it under **Custom domains** in the Static Web App. Then change the app setting `SITE_ORIGIN` to the new address and repeat step 4.
 
-Deploying the template again replaces all app settings and cancels open codes.
+Deploying the template again replaces all app settings. One-time codes are signed with the second key of the storage account, so renewing that key cancels open codes.
 
 ## Keep the archive safe
 

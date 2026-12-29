@@ -58,13 +58,6 @@
         "en",
         "he"
       ]
-    },
-    "codeSecret": {
-      "type": "securestring",
-      "metadata": {
-        "description": "Leave as it is. A new random value for signing one-time codes. Deploying again cancels open codes."
-      },
-      "defaultValue": "[base64(concat(newGuid(), newGuid()))]"
     }
   },
   "variables": {
@@ -112,7 +105,7 @@
         "SITE_LANGUAGE": "[parameters('language')]",
         "OWNER_EMAIL": "[parameters('ownerEmail')]",
         "OWNER_KEY_HASH": "[parameters('ownerKeyHash')]",
-        "CODE_SECRET": "[parameters('codeSecret')]",
+        "CODE_SECRET": "[listKeys(resourceId('Microsoft.Storage/storageAccounts', variables('storageName')), '2023-05-01').keys[1].value]",
         "STORAGE_CONNECTION": "[concat('DefaultEndpointsProtocol=https;AccountName=', variables('storageName'), ';AccountKey=', listKeys(resourceId('Microsoft.Storage/storageAccounts', variables('storageName')), '2023-05-01').keys[0].value, ';EndpointSuffix=', environment().suffixes.storage)]"
       }
     }

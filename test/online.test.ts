@@ -476,6 +476,10 @@ test("the Azure template fills in every setting that the site asks for", () => {
   assert.deepEqual(Object.keys(values).sort(), [...Object.keys(needed), "SITE_LANGUAGE"].sort());
   const storage = template.resources.find((r: any) => r.type === "Microsoft.Storage/storageAccounts");
   assert.equal(storage.properties.allowBlobPublicAccess, false);
+  // The Azure form saves a formula in a default value as plain text, so no secret may depend on one.
+  for (const p of Object.values<any>(template.parameters))
+    assert(!String(p.defaultValue ?? "").startsWith("["));
+  assert.match(values.CODE_SECRET, /listKeys\(.*keys\[1\]/);
 });
 
 test("the mail text follows the language of the site", () => {
