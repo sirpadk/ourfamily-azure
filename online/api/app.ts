@@ -649,7 +649,7 @@ tree: "",
     await store.add({
       id,
       email: settings.owner,
-      name: "בעל האתר",
+      name: settings.language === "he" ? "בעל האתר" : "Site owner",
       about: "",
       country: "",
       pending: "access",

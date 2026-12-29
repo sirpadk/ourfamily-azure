@@ -7,7 +7,7 @@ import type { Account, Answer, Parts } from "../api/app.ts";
 import type { Tree } from "../api/levels.ts";
 import { familyView, type FamilyView } from "../pictures/family.ts";
 import { choices } from "../pictures/labels.ts";
-import { documented, fields, newPersonId, read, relations, yearIn } from "./facts.ts";
+import { documented, fields, inHebrew, newPersonId, read, relations, yearIn } from "./facts.ts";
 import { forFamily, isHidden, judge, latest, slot, standing, world, type Who, type World } from "./rules.ts";
 import { changeId, openChanges, type Change, type Changes } from "./store.ts";
 
@@ -99,8 +99,11 @@ export function changes(options: { storage: string; store?: Changes }) {
       return run(c, s, work);
     };
     // app.ts has already checked the owner for every /owner address. The owner's script has no account.
-    const owner = (work: Work) => async (c: Context) =>
-      run(c, { person: (await signedIn(c))?.person || { id: "owner", name: "בעל האתר" }, owner: true }, work);
+    const owner = (work: Work) => async (c: Context) => {
+      const tree = await archive(),
+        name = tree && inHebrew(tree.graph) ? "בעל האתר" : "Site owner";
+      return run(c, { person: (await signedIn(c))?.person || { id: "owner", name }, owner: true }, work);
+    };
 
     const later = (rows: Row[]) => Math.max(now(), ...rows.map((c) => c.doneAt + 1));
     const log = (c: Row, by: string, what: string): Row => ({ ...c, log: [...c.log, { at: now(), by, what }].slice(-60) });

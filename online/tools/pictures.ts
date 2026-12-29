@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { load } from "../../src/files.ts";
 import { schemas } from "../../src/graph.ts";
+import { inHebrew } from "../changes/facts.ts";
 import { caption } from "../pictures/api.ts";
 import { liveKey, liveOrigin } from "./live.ts";
 import { localSettings } from "./local-settings.ts";
@@ -34,7 +35,7 @@ export async function copyPictures(root: string, site: { origin: string; key: st
       id: p.id,
       filename: p.id + ".jpg",
       sha256: p.sha256,
-      caption: caption(p),
+      caption: caption(p, inHebrew(graph)),
       people: p.tags.map((t: any) => t.person).filter((id: string) => known.has(id)),
       kind: "photo",
     });

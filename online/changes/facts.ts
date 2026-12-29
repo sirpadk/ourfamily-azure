@@ -65,16 +65,36 @@ export function documented(g: Graph, id: string, field: Field) {
 
 export const sourceId = (change: string) => "from-" + change;
 const day = (at: number) => new Date(at).toISOString().slice(0, 10);
-const titles: Record<Field, string> = {
-  name: "שם", aliases: "שמות נוספים", born: "תאריך לידה", birthplace: "מקום לידה", died: "תאריך פטירה",
-  deathplace: "מקום פטירה", job: "מקצוע", summary: "סיפור חיים",
+// What the software itself writes into the archive follows the language of the archive's title, as in the viewer.
+export const inHebrew = (g: { title: string }) => /[\u0590-\u05ff]/.test(g.title);
+const titles = {
+  he: {
+    name: "שם", aliases: "שמות נוספים", born: "תאריך לידה", birthplace: "מקום לידה", died: "תאריך פטירה",
+    deathplace: "מקום פטירה", job: "מקצוע", summary: "סיפור חיים",
+  } satisfies Record<Field, string>,
+  en: {
+    name: "Name", aliases: "Other names", born: "Date of birth", birthplace: "Place of birth", died: "Date of death",
+    deathplace: "Place of death", job: "Occupation", summary: "Life story",
+  } satisfies Record<Field, string>,
 };
+const phrases = {
+  he: {
+    told: "נמסר מהמשפחה: ", oral: "עדות בעל פה", site: "נמסר באתר המשפחה, ", updated: "עודכן",
+    before: "לפני כן היה כתוב: ", how: "איך ידוע: ", person: "אדם חדש: ",
+  },
+  en: {
+    told: "Told by family: ", oral: "Oral testimony", site: "Told on the family site, ", updated: "updated",
+    before: "Before that it said: ", how: "How it is known: ", person: "New person: ",
+  },
+};
+const tongue = (g: Graph) => (inHebrew(g) ? "he" : "en");
 function cite(g: Graph, id: string, by: string, at: number, lines: string[]) {
+  const say = phrases[tongue(g)];
   const source = {
     id: sourceId(id),
-    title: ("נמסר מהמשפחה: " + by).slice(0, 450),
-    kind: "עדות בעל פה",
-    citation: [...lines, "נמסר באתר המשפחה, " + day(at)].filter(Boolean).join("\n").slice(0, 20000),
+    title: (say.told + by).slice(0, 450),
+    kind: say.oral,
+    citation: [...lines, say.site + day(at)].filter(Boolean).join("\n").slice(0, 20000),
   };
   g.sources = [...g.sources.filter((s) => s.id !== source.id), source];
   return source.id;
@@ -93,15 +113,17 @@ function put<T extends { id: string }>(rows: T[], row: T) {
 export function write(g: Graph, f: Fact, older: string[] = [], restored = false) {
   const p = structuredClone(person(g, f.person));
   if (!p) return;
-  const stale = new Set(older.map(sourceId));
+  const stale = new Set(older.map(sourceId)),
+    label = titles[tongue(g)][f.field],
+    say = phrases[tongue(g)];
   const sources = (old?: string[]) => {
     const kept = (old || []).filter((s) => !stale.has(s));
     if (!restored)
       kept.push(
         cite(g, f.id, f.by, f.at, [
-          titles[f.field] + ": " + (["summary"].includes(f.field) ? "עודכן" : f.value),
-          f.before && "לפני כן היה כתוב: " + f.before,
-          f.how && "איך ידוע: " + f.how,
+          label + ": " + (["summary"].includes(f.field) ? say.updated : f.value),
+          f.before && say.before + f.before,
+          f.how && say.how + f.how,
         ]),
       );
     return [...new Set(kept)];
@@ -123,7 +145,7 @@ export function write(g: Graph, f: Fact, older: string[] = [], restored = false)
     if (!e && value && (isPlace || field === "job")) {
       const date = field === "birthplace" ? p.born : field === "deathplace" ? p.died : undefined;
       e = {
-        id: "site-" + kind + "-" + short(f.person), people: [f.person], kind, text: titles[field] + ": " + value,
+        id: "site-" + kind + "-" + short(f.person), people: [f.person], kind, text: label + ": " + value,
         ...(date && { date }), ...(date && yearIn(date) && { year: yearIn(date) }),
       };
     }
@@ -168,7 +190,8 @@ export const newPersonId = (change: string) => "person-" + change.replace(/^chg-
 export function addPerson(g: Graph, n: Newcomer) {
   const id = newPersonId(n.id);
   if (person(g, id) || !person(g, n.person)) return;
-  const source = cite(g, n.id, n.by, n.at, ["אדם חדש: " + n.value, n.how && "איך ידוע: " + n.how]);
+  const say = phrases[tongue(g)],
+    source = cite(g, n.id, n.by, n.at, [say.person + n.value, n.how && say.how + n.how]);
   g.people = [
     ...g.people,
     { id, name: n.value, ...(n.born && { born: n.born }), status: "reported", sources: [source] },

@@ -7,6 +7,7 @@ import type { Answer, Parts } from "../api/app.ts";
 import { familyView, type Account, type FamilyView } from "./family.ts";
 import { cleanJpeg } from "./jpeg.ts";
 import { choices } from "./labels.ts";
+import { inHebrew } from "../changes/facts.ts";
 import { limits, uploadBody } from "./limits.ts";
 import { hash, newId, openPictures, type Picture, type Pictures, type Portrait, type Step, type Words } from "./store.ts";
 
@@ -30,10 +31,10 @@ const inside = (s: { x: number; y: number; w: number; h: number }) => s.x + s.w 
 const heic = (b: Buffer) =>
   b.toString("latin1", 4, 8) === "ftyp" && /hei|hev|mif1|msf1|avif/.test(b.toString("latin1", 8, 32));
 
-const today = "תמונה משפחתית";
+const today = { he: "תמונה משפחתית", en: "Family photo" };
 // What the family reads under a picture, in the tree and in the copy in the archive.
-export const caption = (p: Words) =>
-  ([p.text.replace(/\s+/g, " "), p.year && "(" + p.year + ")"].filter(Boolean).join(" ") || today).slice(0, 2000);
+export const caption = (p: Words, hebrew: boolean) =>
+  ([p.text.replace(/\s+/g, " "), p.year && "(" + p.year + ")"].filter(Boolean).join(" ") || today[hebrew ? "he" : "en"]).slice(0, 2000);
 export function pictures(options: { storage: string; store?: Pictures }) {
   const store = options.store || openPictures(options.storage);
   // An approved picture is open to whoever has full access to at least one person on it. Without a
@@ -65,7 +66,7 @@ export function pictures(options: { storage: string; store?: Pictures }) {
       const v = familyView(answer),
         portraits = portraitsOf(v, s, all, await store.portraits()),
         replaced = new Set(portraits.map((r) => r.person)),
-        english = answer.english && { ...answer.english, [today]: "Family photo" };
+        english = answer.english && { ...answer.english, [today.he]: today.en };
       const shown = all.filter((p) => p.state === "approved" && sees(v, s, p));
       const media = [
         ...answer.graph.media.map((m) =>
@@ -77,7 +78,7 @@ export function pictures(options: { storage: string; store?: Pictures }) {
           id: p.id,
           filename: p.id + ".jpg",
           kind: "photo" as const,
-          caption: caption(p),
+          caption: caption(p, inHebrew(answer.graph)),
           people: p.tags.map((t) => t.person).filter((id) => v.known.has(id)),
         })),
         ...portraits.map((r) => ({

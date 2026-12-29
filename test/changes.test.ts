@@ -13,7 +13,7 @@ import { createApi } from "../online/api/app.ts";
 import { sha256 } from "../online/api/crypto.ts";
 import { openStore, personId } from "../online/api/store.ts";
 import { changes } from "../online/changes/api.ts";
-import { newPersonId, read } from "../online/changes/facts.ts";
+import { newPersonId, read, write } from "../online/changes/facts.ts";
 import { copyChanges } from "../online/tools/changes.ts";
 import { fiction } from "../online/tools/fiction.ts";
 import { prepare } from "../online/tools/pack.ts";
@@ -391,5 +391,16 @@ test("accepted changes reach the archive with their giver, and can still be take
   } finally {
     web.close();
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("what the software writes into the archive follows the language of its title", () => {
+  for (const [title, told, oral] of [["The Marin family", "Told by family: Ada", "Oral testimony"], ["משפחת מרין", "נמסר מהמשפחה: Ada", "עדות בעל פה"]]) {
+    const g = empty(title);
+    g.people = [{ id: "ada", name: "Ada" }];
+    write(g, { id: "chg-1", person: "ada", field: "job", value: "Baker", before: "", how: "She told me", by: "Ada", at: 0 });
+    assert.equal(g.sources[0].title, told);
+    assert.equal(g.sources[0].kind, oral);
+    assert.equal(/[\u0590-\u05ff]/.test(JSON.stringify([g.sources, g.events])), title !== "The Marin family");
   }
 });
